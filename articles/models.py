@@ -276,8 +276,18 @@ def normalize_article_footnotes_html(html_content):
             a['class'] = list(dict.fromkeys(classes))
 
     fn_target_divs = {}
-    for el in soup.find_all(id=re.compile(r'^footnote-\d+$')):
-        fn_target_divs[el['id']] = el
+    for el in list(soup.find_all(id=re.compile(r'^footnote-\d+$'))):
+        fid = el['id']
+        if fid not in fn_target_divs:
+            fn_target_divs[fid] = el
+        else:
+            primary = fn_target_divs[fid]
+            p_wrap = soup.new_tag('p', style='margin: 6px 0 0 0;')
+            for ch in list(el.contents):
+                p_wrap.append(ch.extract())
+            if p_wrap.get_text(strip=True) or p_wrap.find('a'):
+                primary.append(p_wrap)
+            el.decompose()
 
     if fn_target_divs:
         seen_fn_refs = {}
@@ -316,28 +326,48 @@ def normalize_article_footnotes_html(html_content):
             if not is_flex_fn:
                 continue
 
+            # 1. חילוץ כל חצי החזרה (גם אם CKEditor עטף אותם בתוך <p> או בתוך .footnote-body)
             backrefs = []
-            direct_nodes = []
-            for child in list(target_el.contents):
-                if getattr(child, 'name', None) == 'a' and 'footnote-backref' in (child.get('class') or []):
-                    backrefs.append(child.extract())
-                else:
-                    direct_nodes.append(child)
+            for br in list(target_el.find_all('a', class_='footnote-backref')):
+                parent_p = br.find_parent('p')
+                backrefs.append(br.extract())
+                if parent_p and parent_p in target_el.descendants and not parent_p.get_text(strip=True) and not parent_p.find('a'):
+                    parent_p.decompose()
+            if len(backrefs) > 1:
+                backrefs = [backrefs[0]]
 
+            # 2. פתיחת .footnote-body קיים כדי שנוכל לחלץ ממנו מספר שנעטף ע"י CKEditor
+            for inner_body in list(target_el.find_all('div', class_='footnote-body')):
+                inner_body.unwrap()
+
+            # 3. זיהוי וחילוץ מספר ההערה (גם אם נעטף בתוך <p>)
             num_el = None
             body_nodes = []
-            for node in direct_nodes:
+            for node in list(target_el.contents):
                 if num_el is None and not body_nodes:
                     if getattr(node, 'name', None) is None and not str(node).strip():
+                        node.extract()
                         continue
                     if (
                         getattr(node, 'name', None) in ('span', 'strong', 'b')
                         and not node.find('a')
                         and fn_num_re.match(node.get_text(strip=True))
                     ):
-                        num_el = node
+                        num_el = node.extract()
                         continue
-                body_nodes.append(node)
+                    if (
+                        getattr(node, 'name', None) == 'p'
+                        and not node.find('a')
+                        and fn_num_re.match(node.get_text(strip=True))
+                    ):
+                        num_span = soup.new_tag('span', style='color: #d4af37; flex-shrink: 0; min-width: 35px;')
+                        strong_t = soup.new_tag('strong')
+                        strong_t.string = node.get_text(strip=True)
+                        num_span.append(strong_t)
+                        num_el = num_span
+                        node.decompose()
+                        continue
+                body_nodes.append(node.extract())
 
             if num_el is not None:
                 n_style = (num_el.get('style') or '').strip()
@@ -350,26 +380,28 @@ def normalize_article_footnotes_html(html_content):
                 if extra_s:
                     sep = '; ' if (n_style and not n_style.endswith(';')) else (' ' if n_style else '')
                     num_el['style'] = f"{n_style}{sep}{'; '.join(extra_s)};"
+                target_el.append(num_el)
 
+            # 4. איחוד גוף ההערה לתוך div.footnote-body יחיד ונקי מקפיצות שורה מיותרות
             sig_body = [n for n in body_nodes if getattr(n, 'name', None) is not None or str(n).strip()]
-            already_wrapped = (
-                len(sig_body) == 1
-                and getattr(sig_body[0], 'name', None) == 'div'
-                and 'footnote-body' in (sig_body[0].get('class') or [])
-            )
-
-            if sig_body and not already_wrapped:
+            if sig_body:
                 body_div = soup.new_tag(
                     'div',
                     attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0;'},
                 )
-                for node in body_nodes:
-                    extracted = node.extract()
-                    if getattr(extracted, 'name', None) == 'div' and 'footnote-body' in (extracted.get('class') or []):
-                        for inner in list(extracted.contents):
-                            body_div.append(inner.extract())
-                    else:
-                        body_div.append(extracted)
+                for node in sig_body:
+                    if getattr(node, 'name', None) == 'p' and not node.get_text(strip=True) and not node.find('a'):
+                        continue
+                    body_div.append(node)
+
+                direct_ps = [c for c in body_div.contents if getattr(c, 'name', None) == 'p']
+                other_direct = [c for c in body_div.contents if getattr(c, 'name', None) not in (None, 'p') or (getattr(c, 'name', None) is None and str(c).strip())]
+                if len(direct_ps) == 1 and not other_direct:
+                    direct_ps[0].unwrap()
+                else:
+                    for idx_p, p_tag in enumerate(direct_ps):
+                        p_tag['style'] = 'margin: 0;' if idx_p == len(direct_ps) - 1 else 'margin: 0 0 8px 0;'
+
                 target_el.append(body_div)
 
             for br in backrefs:

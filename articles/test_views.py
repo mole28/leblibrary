@@ -308,6 +308,49 @@ class ArticleFootnotesPreservationTest(TestCase):
         self.assertIsNotNone(fn.find("a", class_="footnote-backref"))
 
 
+    def test_normalize_footnotes_unwraps_ckeditor_p_and_merges_duplicate_ids(self):
+        from bs4 import BeautifulSoup
+        from articles.models import normalize_article_footnotes_html
+
+        ckeditor_html = (
+            '<p>טקסט<a class="footnote-ref" href="#footnote-1" id="footnote-ref-1"><sup>[1]</sup></a>'
+            '<a class="footnote-ref" href="#footnote-9" id="footnote-ref-9"><sup>[9]</sup></a></p>'
+            '<div class="custom-footnotes-container">'
+            '<div style="align-items:flex-start;display:flex;margin-bottom:15px;" id="footnote-1">'
+            '<div class="footnote-body" style="flex:1 1 0%;min-width:0;">'
+            '<p><span style="color:#d4af37;"><span style="flex-shrink:0;min-width:35px;"><strong>1.</strong></span></span></p>'
+            '<p><span style="flex-grow:1;">תוספתא (ברכות ו, יד).</span></p>'
+            '<p><a class="footnote-backref ms-2" href="#footnote-ref-1">↩</a></p>'
+            '</div></div>'
+            '<div style="align-items:flex-start;display:flex;margin-bottom:15px;" id="footnote-9">'
+            '<span style="color:#d4af37;"><strong>9.</strong></span><span style="flex-grow:1;">פסקה ראשונה.</span>'
+            '</div>'
+            '<div style="align-items:flex-start;display:flex;margin-bottom:15px;" id="footnote-9">'
+            '<div class="footnote-body"><p>פסקה שנייה.</p><p><a class="footnote-backref" href="#footnote-ref-9">↩</a></p></div>'
+            '</div></div>'
+        )
+        out = normalize_article_footnotes_html(ckeditor_html)
+        soup = BeautifulSoup(out, "html.parser")
+
+        fn1 = soup.find("div", id="footnote-1")
+        direct1 = [c for c in fn1.contents if getattr(c, "name", None)]
+        self.assertEqual(len(direct1), 3)
+        self.assertEqual(direct1[0].get_text(strip=True), "1.")
+        self.assertEqual(direct1[1].get("class"), ["footnote-body"])
+        self.assertIsNone(direct1[1].find("p"))
+        self.assertIn("תוספתא", direct1[1].get_text())
+        self.assertIn("footnote-backref", direct1[2].get("class") or [])
+
+        fn9_all = soup.find_all("div", id="footnote-9")
+        self.assertEqual(len(fn9_all), 1)
+        direct9 = [c for c in fn9_all[0].contents if getattr(c, "name", None)]
+        self.assertEqual(len(direct9), 3)
+        self.assertEqual(direct9[0].get_text(strip=True), "9.")
+        self.assertIn("פסקה ראשונה", direct9[1].get_text())
+        self.assertIn("פסקה שנייה", direct9[1].get_text())
+        self.assertIn("footnote-backref", direct9[2].get("class") or [])
+
+
 class QADailyReport20261128Test(TestCase):
     def setUp(self):
         from articles.models import Article, Book, QA
