@@ -1,3 +1,4 @@
+import re
 import pytest
 import json
 import os
@@ -349,6 +350,19 @@ class ArticleFootnotesPreservationTest(TestCase):
         self.assertIn("פסקה ראשונה", direct9[1].get_text())
         self.assertIn("פסקה שנייה", direct9[1].get_text())
         self.assertIn("footnote-backref", direct9[2].get("class") or [])
+
+
+    def test_lux_acronym_single_underline_and_expanded_dict(self):
+        base_html = open("articles/templates/articles/base.html", encoding="utf-8").read()
+        scripts_html = open("articles/templates/articles/includes/scripts.html", encoding="utf-8").read()
+        m = re.search(r"\.lux-acronym\s*\{([^}]+)\}", base_html)
+        self.assertIsNotNone(m)
+        self.assertIn("text-decoration: none !important;", m.group(1))
+        self.assertNotIn("underline dotted", m.group(1))
+        for tok in ('בד"ה', 'הנ"ל', 'רש"י', 'ריב"ש', 'או"ז', 'וכ"פ', 'ס"ק', 'ערוה"ש', 'יבי"א'):
+            self.assertIn(f"'{tok}'", scripts_html)
+        for pref in ("'וה'", "'שה'", "'וב'", "'וכש'"):
+            self.assertIn(pref, scripts_html)
 
 
 class QADailyReport20261128Test(TestCase):
