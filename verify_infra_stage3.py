@@ -162,6 +162,10 @@ def run_checks():
     )
     record("INFRA-01", "Nginx hides version and enforces CSP, Permissions-Policy, HSTS, X-Frame-Options", ok_hdrs, f"http={code}, server={h.get('server')}, csp={'content-security-policy' in h}")
 
+    csp_val = h.get("content-security-policy", "")
+    ga_csp_ok = ("googletagmanager.com" in csp_val and "google-analytics.com" in csp_val)
+    record("INFRA-01B", "Nginx CSP allows Google Tag Manager and Google Analytics 4", ga_csp_ok, f"gtm={'googletagmanager.com' in csp_val}, ga4={'google-analytics.com' in csp_val}")
+
     c_env, _, _ = fetch("/.env", method="HEAD")
     c_db, _, _ = fetch("/db.sqlite3", method="HEAD")
     record("INFRA-02", "Nginx blocks /.env and /db.sqlite3 with HTTP 403", c_env == 403 and c_db == 403, f"/.env={c_env}, /db.sqlite3={c_db}")

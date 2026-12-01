@@ -95,6 +95,29 @@ def run_checks(offline=False):
     ok, det = chk_34_local()
     record("LEB-UI-34A", "Acronym and footnote contrast rules meet WCAG 2.2 AA (>= 4.5:1)", ok, det)
 
+    def chk_34b_local():
+        base_html = read_rel("articles/templates/articles/base.html")
+        sk = read_rel("articles/templates/articles/includes/scripts.html")
+        m_rule = re.search(r"\n\s*\.lux-acronym\s*\{([^}]+)\}", base_html)
+        m_hover = re.search(r"\n\s*\.lux-acronym:hover\s*\{([^}]+)\}", base_html)
+        single_line_ok = bool(
+            m_rule and m_hover
+            and "text-decoration: none !important;" in m_rule.group(1)
+            and "underline dotted" not in m_rule.group(1)
+            and "underline dotted" not in m_hover.group(1)
+        )
+        m_dict = re.search(r"const acronymDict\s*=\s*\{(.*?)\n\s*\};", sk, re.S)
+        keys = re.findall(r"'((?:\\'|[^'])+)'\s*:", m_dict.group(1)) if m_dict else []
+        req_terms = ['רש"י', 'ריב"ש', 'או"ז', 'וכ"פ', 'בד"ה', 'ערוה"ש', 'יבי"א']
+        req_prefs = ["'וה'", "'שה'", "'וב'", "'וכש'"]
+        missing_terms = [t for t in req_terms if f"'{t}'" not in sk]
+        missing_prefs = [p for p in req_prefs if p not in sk]
+        ok = single_line_ok and len(keys) >= 250 and not missing_terms and not missing_prefs
+        return ok, f"single_line={single_line_ok}, dict_entries={len(keys)}, missing_terms={missing_terms}, missing_prefs={missing_prefs}"
+
+    ok, det = chk_34b_local()
+    record("LEB-UI-34B", "Acronym uses single dotted underline and expanded dictionary (>=250) with compound prefixes", ok, det)
+
     def chk_36_local():
         adv = read_rel("articles/templates/articles/advanced_search.html")
         m_clear = re.search(r"window\.clearResultsScreen\s*=\s*function\(\)\s*\{(?P<body>.*?)\n    \};", adv, re.S)
@@ -138,6 +161,25 @@ def run_checks(offline=False):
 
         ok, det = chk_live_34()
         record("LIVE-34", "Live /article/63/ serves WCAG AA/AAA contrast CSS for .lux-acronym", ok, det)
+
+        def chk_live_34b():
+            code, body = fetch_live("/article/63/")
+            if code != 200:
+                return False, f"HTTP {code}"
+            m_rule = re.search(r"\n\s*\.lux-acronym\s*\{([^}]+)\}", body)
+            single_ok = bool(
+                m_rule
+                and "text-decoration: none !important;" in m_rule.group(1)
+                and "underline dotted" not in m_rule.group(1)
+            )
+            m_dict = re.search(r"const acronymDict\s*=\s*\{(.*?)\n\s*\};", body, re.S)
+            keys = re.findall(r"'((?:\\'|[^'])+)'\s*:", m_dict.group(1)) if m_dict else []
+            has_expanded = all(tok in body for tok in ("'ריב\"ש'", "'או\"ז'", "'וכ\"פ'", "'וה'", "'שה'"))
+            ok = single_ok and len(keys) >= 250 and has_expanded
+            return ok, f"single_line={single_ok}, live_dict_entries={len(keys)}, expanded_tokens={has_expanded}"
+
+        ok, det = chk_live_34b()
+        record("LIVE-34B", "Live /article/63/ serves single dotted underline and expanded acronymDict (>=250 entries)", ok, det)
 
         def chk_live_36_37():
             code, body = fetch_live("/advanced-search/")
