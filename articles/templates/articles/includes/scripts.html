@@ -1128,7 +1128,7 @@
             amah:    { label: 'אמה',    kind: 'len', url: '/calculator/',        mst: 45.8,   rch: 48.0,   czi: 57.6 },
             mil:     { label: 'מיל',    kind: 'len', url: '/calculator/',        mst: 91600,  rch: 96000,  czi: 115200 },
             parsa:   { label: 'פרסה',   kind: 'len', url: '/calculator/',        mst: 366400, rch: 384000, czi: 460800 },
-            kzayit:  { label: 'כזית',   kind: 'vol', url: '/volume-calculator/', mst: 25.0,   rch: 28.8,   czi: 50.0, note: 'לשיטת חצי כביצה (לשיטת שליש כביצה: כ־17–33 סמ"ק)' },
+            kzayit:  { label: 'כזית',   kind: 'vol', url: '/volume-calculator/', mst: 25.0,   rch: 28.8,   czi: 50.0, note: 'לשיטת חצי כביצה (לשיטת שליש כביצה: כ\u05be17\u201333 סמ\"ק)' },
             beitza:  { label: 'כביצה',  kind: 'vol', url: '/volume-calculator/', mst: 50.0,   rch: 57.6,   czi: 100.0 },
             reviit:  { label: 'רביעית', kind: 'vol', url: '/volume-calculator/', mst: 75.0,   rch: 86.4,   czi: 150.0 },
             log:     { label: 'לוג',    kind: 'vol', url: '/volume-calculator/', mst: 300.0,  rch: 345.6,  czi: 600.0 },
@@ -1174,7 +1174,7 @@
             const s = raw.trim().replace(/^ו(?=[א-ת])/, '');
             if (/^\d+(?:\.\d+)?$/.test(s)) return parseFloat(s);
             if (QTY_WORDS[s]) return QTY_WORDS[s];
-            const cleanG = s.replace(/['׳]/g, '');
+            const cleanG = s.replace(/['\u05F3]/g, '');
             if (cleanG.length === 1 && HEB_NUM[cleanG]) return HEB_NUM[cleanG];
             return 1;
         }
@@ -1199,11 +1199,11 @@
             return fmtNum(val, 2) + ' גרם כסף';
         }
 
-        const qtyPattern = '(?:\\d+(?:\\.\\d+)?|ו?(?:חצי|מחצית|רבע|שליש|אחד|אחת|שני|שתי|שניים|שתיים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה|עשרים|שלושים|ארבעים|חמישים|מאה|מאתיים|אלף|אלפיים)|[אבגדהוזחטיכלמנסעפצ][\'׳])';
+        const qtyPattern = '(?:\\d+(?:\\.\\d+)?|ו?(?:חצי|מחצית|רבע|שליש|אחד|אחת|שני|שתי|שניים|שתיים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה|עשרים|שלושים|ארבעים|חמישים|מאה|מאתיים|אלף|אלפיים)|[אבגדהוזחטיכלמנסעפצ][\'\u05F3])';
         const unitPattern = Object.keys(UNIT_FORMS).sort(function(a, b) { return b.length - a.length; }).join('|');
         const measureRegex = new RegExp('(?:(' + qtyPattern + ')\\s+)?([והבלמשכ]?)(?:' + unitPattern + ')', 'g');
         const unitExtractRegex = new RegExp('(' + unitPattern + ')$');
-        const boundaryRe = /[א-ת0-9"'״׳]/;
+        const boundaryRe = /[\u05D0-\u05EA0-9"\'\u05F4\u05F3]/;
 
         // בועית צפה משותפת (מידות + ארמית)
         let popoverEl = null;
@@ -1252,7 +1252,7 @@
             closeBtn.type = 'button';
             closeBtn.className = 'lux-live-popover-close';
             closeBtn.setAttribute('aria-label', 'סגור חלונית');
-            closeBtn.textContent = '×';
+            closeBtn.textContent = '\u00d7';
             closeBtn.addEventListener('click', hidePopoverNow);
             titleRow.appendChild(titleSpan);
             titleRow.appendChild(closeBtn);
@@ -1299,18 +1299,18 @@
             const qty = parseFloat(span.getAttribute('data-measure-qty') || '1') || 1;
             const def = MEASURE_DEFS[key];
             if (!def) return;
-            const qtyLbl = (qty === 1) ? ('מידת ' + def.label) : (fmtNum(qty, 2) + ' × ' + def.label);
+            const qtyLbl = (qty === 1) ? ('מידת ' + def.label) : (fmtNum(qty, 2) + ' \u00d7 ' + def.label);
             const rows = [
-                '• מידה של תורה: ' + fmtMeasureVal(def.mst * qty, def.kind),
-                '• הגר"ח נאה: ' + fmtMeasureVal(def.rch * qty, def.kind),
-                '• חזון איש: ' + fmtMeasureVal(def.czi * qty, def.kind)
+                '\u2022 מידה של תורה: ' + fmtMeasureVal(def.mst * qty, def.kind),
+                '\u2022 הגר\"ח נאה: ' + fmtMeasureVal(def.rch * qty, def.kind),
+                '\u2022 חזון איש: ' + fmtMeasureVal(def.czi * qty, def.kind)
             ];
             showPopoverAt(
                 span.getBoundingClientRect(),
                 qtyLbl,
                 rows,
                 def.note || '',
-                'למחשבון המידות ↗',
+                'למחשבון המידות \u2197',
                 def.url
             );
         }
@@ -1427,7 +1427,7 @@
                 if (!sel || sel.rangeCount === 0) return;
                 const raw = sel.toString().trim();
                 const word = raw.replace(/^[^\u0590-\u05FF]+|[^\u0590-\u05FF]+$/g, '');
-                if (!word || word.length < 2 || word.length > 20 || !/^[\u05D0-\u05EA"'״׳]+$/.test(word)) {
+                if (!word || word.length < 2 || word.length > 20 || !/^[\u05D0-\u05EA"\'\u05F4\u05F3]+$/.test(word)) {
                     return;
                 }
                 const rect = sel.getRangeAt(0).getBoundingClientRect();
@@ -1448,7 +1448,7 @@
                         'ארמית: ' + word,
                         rows,
                         note,
-                        'למתרגם הארמי המלא ↗',
+                        'למתרגם הארמי המלא \u2197',
                         '/aramaic-translator/?q=' + encodeURIComponent(word)
                     );
                 }
