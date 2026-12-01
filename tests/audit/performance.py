@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LIVE_ORIGIN = "https://leblibrary.co.il"
 _DJANGO_READY = False
 

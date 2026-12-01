@@ -8,10 +8,10 @@ LebLibrary Deep Verification Suite
 4. בדיקות HTTP חיות מול https://leblibrary.co.il (אלא אם הופעל --offline)
 
 הרצה ב-VS Code (מקומי):
-    python verify_all_updates.py --offline
+    python tests/audit/platform.py --offline
 
 הרצה בשרת Ubuntu (מלא כולל בדיקות חיות):
-    ./venv/bin/python verify_all_updates.py
+    ./venv/bin/python tests/audit/platform.py
 """
 
 import argparse
@@ -30,7 +30,7 @@ import urllib.request
 import warnings
 
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LIVE_ORIGIN = "https://leblibrary.co.il"
 SKIP_DIRS = {
     "venv", ".venv", ".git", "staticfiles", "__pycache__",

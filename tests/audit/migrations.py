@@ -6,7 +6,7 @@ import sys
 from collections import Counter
 from io import StringIO
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _DJANGO_READY = False
 
 

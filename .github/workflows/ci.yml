@@ -44,4 +44,4 @@ jobs:
         run: pytest -v -W error::django.utils.deprecation.RemovedInDjango51Warning
 
       - name: Run offline QA verification
-        run: python verify_qa_open_findings.py --offline
+        run: python tests/test_regression.py --offline
