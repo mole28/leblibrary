@@ -365,6 +365,27 @@ class ArticleFootnotesPreservationTest(TestCase):
             self.assertIn(pref, scripts_html)
 
 
+    def test_sefaria_headers_and_acronym_junk_classifier(self):
+        from articles.clean_acronyms_db import classify_junk
+        ae_src = open("articles/aramaic_engine.py", encoding="utf-8").read()
+        self.assertIn("LebLibrary/1.0", ae_src)
+        self.assertIn("'Accept': 'application/json'", ae_src)
+        self.assertEqual(classify_junk("", "abc"), "empty")
+        self.assertEqual(classify_junk("*   *Wait", "one more check:*"), "ascii_in_short")
+        self.assertEqual(classify_junk('"ערב השנה', 'ראש השנה."'), "malformed_short")
+        self.assertIsNone(classify_junk('רמב"ם', "ר' משה בן מימון"))
+
+
+    def test_live_reading_measures_and_aramaic_dblclick(self):
+        sk = open("articles/templates/articles/includes/scripts.html", encoding="utf-8").read()
+        self.assertIn("LEB_LIVE_READING_V1", sk)
+        self.assertIn(".lux-measure", sk)
+        self.assertIn("color: inherit;", sk)
+        self.assertNotIn("console.log", sk)
+        for token in ("'אצבע'", "'טפח'", "'רביעית'", "'לוג'", "'כזית'", "/api/aramaic-translate/", "dblclick"):
+            self.assertIn(token, sk)
+
+
 class QADailyReport20261128Test(TestCase):
     def setUp(self):
         from articles.models import Article, Book, QA

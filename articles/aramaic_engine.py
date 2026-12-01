@@ -836,7 +836,13 @@ def _query_sefaria_lexicon(word_to_query, full_lex, depth=0):
         return None
     try:
         sef_url = f"https://www.sefaria.org/api/words/{urllib.parse.quote(word_to_query, safe='')}"
-        req = urllib.request.Request(sef_url, headers={'User-Agent': 'Mozilla/5.0'})
+        req = urllib.request.Request(
+            sef_url,
+            headers={
+                'User-Agent': 'Mozilla/5.0 (compatible; LebLibrary/1.0; +https://leblibrary.co.il)',
+                'Accept': 'application/json',
+            },
+        )
         with _IPV4_OPENER.open(req, timeout=4) as resp:
             sef_data = json.loads(resp.read().decode('utf-8'))
             if not isinstance(sef_data, list) or not sef_data:

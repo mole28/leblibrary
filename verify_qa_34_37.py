@@ -118,6 +118,16 @@ def run_checks(offline=False):
     ok, det = chk_34b_local()
     record("LEB-UI-34B", "Acronym uses single dotted underline and expanded dictionary (>=250) with compound prefixes", ok, det)
 
+    def chk_34c_local():
+        sk = read_rel("articles/templates/articles/includes/scripts.html")
+        ae = read_rel("articles/aramaic_engine.py")
+        ok = all(t in sk for t in ("LEB_LIVE_READING_V1", ".lux-measure", "dblclick", "/api/aramaic-translate/", "'לוג'", "'אצבע'"))
+        sef_ok = ("LebLibrary/1.0" in ae and "'Accept': 'application/json'" in ae)
+        return ok and sef_ok, f"live_reading={ok}, sefaria_headers={sef_ok}"
+
+    ok, det = chk_34c_local()
+    record("LEB-UI-34C", "Live-reading subtle measures, Aramaic dblclick, and Sefaria headers are active", ok, det)
+
     def chk_36_local():
         adv = read_rel("articles/templates/articles/advanced_search.html")
         m_clear = re.search(r"window\.clearResultsScreen\s*=\s*function\(\)\s*\{(?P<body>.*?)\n    \};", adv, re.S)
@@ -180,6 +190,16 @@ def run_checks(offline=False):
 
         ok, det = chk_live_34b()
         record("LIVE-34B", "Live /article/63/ serves single dotted underline and expanded acronymDict (>=250 entries)", ok, det)
+
+        def chk_live_34c():
+            code, body = fetch_live("/article/63/")
+            if code != 200:
+                return False, f"HTTP {code}"
+            ok = all(t in body for t in ("LEB_LIVE_READING_V1", ".lux-measure", "dblclick", "/api/aramaic-translate/"))
+            return ok, f"http={code}, live_reading={ok}"
+
+        ok, det = chk_live_34c()
+        record("LIVE-34C", "Live /article/63/ serves subtle Halachic measures and Aramaic dblclick lookup", ok, det)
 
         def chk_live_36_37():
             code, body = fetch_live("/advanced-search/")
