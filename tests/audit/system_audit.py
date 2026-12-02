@@ -8,10 +8,10 @@ LebLibrary Deep Verification Suite
 4. בדיקות HTTP חיות מול https://leblibrary.co.il (אלא אם הופעל --offline)
 
 הרצה ב-VS Code (מקומי):
-    python tests/audit/platform.py --offline
+    python tests/audit/system_audit.py --offline
 
 הרצה בשרת Ubuntu (מלא כולל בדיקות חיות):
-    ./venv/bin/python tests/audit/platform.py
+    ./venv/bin/python tests/audit/system_audit.py
 """
 
 import argparse
