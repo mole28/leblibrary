@@ -5,6 +5,15 @@
 {% block og_title %}אודות | ספריית לייבוביץ{% endblock %}
 {% block og_description %}אודות ספריית לייבוביץ והרב משה לייבוביץ — ספרייה תורנית דיגיטלית, ספרי הלכה ומאמרים, וכלי מחקר תורניים מתקדמים ללימוד ועיון.{% endblock %}
 
+<style>
+    .article-content p {
+        text-align: justify;
+        text-justify: inter-word;
+        overflow-wrap: break-word;
+        word-break: normal;
+        max-width: 100%;
+    }
+</style>
 {% block content %}
 <div class="container py-5 mb-5">
     <div class="row justify-content-center">
@@ -15,7 +24,7 @@
                     <div style="width: 80px; height: 4px; background: #d4af37; margin: 20px auto; border-radius: 2px;"></div>
                 </div>
                 
-                <div class="article-content" dir="rtl" style="font-size: 1.2rem; color: #4a5568; text-align: right; line-height: 1.85;">
+                <div class="article-content" dir="rtl" style="font-size: 1.2rem; color: #4a5568; text-align: justify; text-justify: inter-word; line-height: 1.85; overflow-wrap: break-word; word-break: normal;">
                     <p class="mb-4">
                         <strong>ברוכים הבאים לספריית לייבוביץ</strong> — מאגר תורני מקוון הכולל עשרות מאמרים תורניים ועיוניים, ספרים וקונטרסים בהלכה, באגדה ובפרשת השבוע, לצד מדור שאלות ותשובות, מאת משה לייבוביץ (טירת כרמל).
                     </p>

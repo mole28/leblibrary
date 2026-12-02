@@ -761,7 +761,6 @@ def weight_calculator(request):
     mida_book, mida_sale_book = _get_mida_book_pair()
     return render(request, 'articles/weight_calculator.html', {'current_page': 'calculator', 'mida_book': mida_book, 'mida_sale_book': mida_sale_book})
 
-@cache_page(60 * 60 * 24)
 def about(request):
     return render(request, 'articles/about.html', {'current_page': 'about'})
 
