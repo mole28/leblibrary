@@ -5,6 +5,31 @@
 {% block meta_description %}מחשבון המרת מידות אורך הלכתיות (אמה, טפח, אצבע, מיל ועוד) לסנטימטרים ומטרים לפי שיעורי חז״ל ובירור הספר מידה של תורה — ספריית לייבוביץ.{% endblock %}
 {% block og_title %}מחשבון מידות אורך | ספריית לייבוביץ{% endblock %}
 {% block og_description %}מחשבון המרת מידות אורך הלכתיות (אמה, טפח, אצבע, מיל ועוד) לסנטימטרים ומטרים לפי שיעורי חז״ל ובירור הספר מידה של תורה — ספריית לייבוביץ.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "מחשבון מידות אורך הלכתיות - ספריית לייבוביץ",
+  "url": "https://leblibrary.co.il/calculator/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "All",
+  "inLanguage": "he",
+  "isAccessibleForFree": true,
+  "description": "מחשבון המרת מידות אורך הלכתיות (אמה, טפח, אצבע, מיל ועוד) לסנטימטרים ומטרים לפי שיעורי חז״ל.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "ILS"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "משה לייבוביץ"
+  }
+}
+</script>
+{% endblock %}
+
 
 {% block content %}
 <style>

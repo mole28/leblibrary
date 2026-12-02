@@ -5,6 +5,31 @@
 {% block meta_description %}מחשבון המרת משקלים ומטבעות חז״ל (פרוטה, דינר, שקל, סלע, מנה וכיכר) לגרמים ושיעורי הלכה לפי הספר מידה של תורה — ספריית לייבוביץ.{% endblock %}
 {% block og_title %}מחשבון שיעורי מטבעות ומשקל | ספריית לייבוביץ{% endblock %}
 {% block og_description %}מחשבון המרת משקלים ומטבעות חז״ל (פרוטה, דינר, שקל, סלע, מנה וכיכר) לגרמים ושיעורי הלכה לפי הספר מידה של תורה — ספריית לייבוביץ.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "מחשבון שיעורי מטבעות ומשקל - ספריית לייבוביץ",
+  "url": "https://leblibrary.co.il/weight-calculator/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "All",
+  "inLanguage": "he",
+  "isAccessibleForFree": true,
+  "description": "מחשבון המרת משקלים ומטבעות חז״ל (פרוטה, דינר, שקל, סלע, מנה וכיכר) לגרמים ושיעורי הלכה.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "ILS"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "משה לייבוביץ"
+  }
+}
+</script>
+{% endblock %}
+
 
 {% block content %}
 <style>

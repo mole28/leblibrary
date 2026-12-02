@@ -5,6 +5,31 @@
 {% block meta_description %}מחשבון המרת מידות נפח הלכתיות (רביעית, כביצה, כזית, לוג, סאה ועוד) למיליליטרים וליטרים לפי שיעורי חז״ל והספר מידה של תורה — ספריית לייבוביץ.{% endblock %}
 {% block og_title %}מחשבון מידות נפח | ספריית לייבוביץ{% endblock %}
 {% block og_description %}מחשבון המרת מידות נפח הלכתיות (רביעית, כביצה, כזית, לוג, סאה ועוד) למיליליטרים וליטרים לפי שיעורי חז״ל והספר מידה של תורה — ספריית לייבוביץ.{% endblock %}
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "מחשבון מידות נפח הלכתיות - ספריית לייבוביץ",
+  "url": "https://leblibrary.co.il/volume-calculator/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "All",
+  "inLanguage": "he",
+  "isAccessibleForFree": true,
+  "description": "מחשבון המרת מידות נפח הלכתיות (רביעית, כביצה, כזית, לוג, סאה ועוד) למיליליטרים וליטרים לפי שיעורי חז״ל.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "ILS"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "משה לייבוביץ"
+  }
+}
+</script>
+{% endblock %}
+
 
 {% block content %}
 <style>
