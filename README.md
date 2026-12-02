@@ -24,6 +24,7 @@ Web application and text-analysis backend for [leblibrary.co.il](https://leblibr
 │   ├── test_ai_agent.py   # Mocked AI agent tests
 │   └── audit/             # Standalone operational checks (security, performance, infra, SEO, migrations)
 ├── scripts/               # Data ingestion and maintenance utilities
+├── data/                  # Static reference datasets (acronyms)
 ├── docs/                  # Static documentation assets
 ├── conftest.py            # Shared pytest fixtures
 ├── pytest.ini
@@ -59,4 +60,4 @@ Standalone audit checks under `tests/audit/` can be executed directly against a 
 
 ## Deployment
 
-Production runs on Ubuntu Linux with Gunicorn, Nginx, SQLite/PostgreSQL, and Sentry. CI checks run via GitHub Actions on pushes and pull requests to `main`.
+Production runs on Ubuntu Linux with Gunicorn, Nginx, SQLite (WAL mode + FTS5), and Sentry. SQLite WAL was chosen deliberately for this read-heavy scholarship workload to eliminate network hop latency while keeping FTS5 and bigram pre-filtering co-located with the corpus. CI checks run via GitHub Actions on pushes and pull requests to `main`.

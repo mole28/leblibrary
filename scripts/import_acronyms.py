@@ -8,7 +8,7 @@ django.setup()
 from articles.models import Acronym
 
 def import_csv():
-    csv_file_path = "final_acronyms.csv"
+    csv_file_path = "data/final_acronyms.csv"
     
     if not os.path.exists(csv_file_path):
         print(f"שגיאה: לא קובץ ה-CSV נמצא בנתיב: {csv_file_path}")
