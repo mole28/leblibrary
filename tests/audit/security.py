@@ -117,7 +117,7 @@ def run_checks(offline=False):
         bootstrap_django()
         from django.test import RequestFactory
         from articles.ai_engine import ai_chat_endpoint, _sanitize_ai_chunk, _is_same_origin_request
-        sk = read_rel("articles/templates/articles/includes/scripts.html")
+        sk = read_rel("articles/static/articles/js/ui-core.js")
         dom_safe = (
             "appendSafeUserBubble" in sk
             and "div.textContent = text;" in sk
@@ -356,7 +356,7 @@ def run_checks(offline=False):
         v_src = read_rel("articles/views.py")
         ad_html = read_rel("articles/templates/articles/article_detail.html")
         bd_html = read_rel("articles/templates/articles/book_detail.html")
-        sk_html = read_rel("articles/templates/articles/includes/scripts.html")
+        sk_html = "\n".join(read_rel(p) for p in ("articles/templates/articles/includes/scripts.html", "articles/static/articles/js/ui-core.js", "articles/static/articles/js/footnotes.js", "articles/static/articles/js/acronyms.js", "articles/static/articles/js/live-reading.js"))
 
         key_in_header = (
             "'x-goog-api-key': API_KEY" in ai_src

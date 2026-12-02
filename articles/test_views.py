@@ -354,7 +354,7 @@ class ArticleFootnotesPreservationTest(TestCase):
 
     def test_lux_acronym_single_underline_and_expanded_dict(self):
         base_html = open("articles/templates/articles/base.html", encoding="utf-8").read()
-        scripts_html = open("articles/templates/articles/includes/scripts.html", encoding="utf-8").read()
+        scripts_html = open("articles/static/articles/js/acronyms.js", encoding="utf-8").read()
         m = re.search(r"\.lux-acronym\s*\{([^}]+)\}", base_html)
         self.assertIsNotNone(m)
         self.assertIn("text-decoration: none !important;", m.group(1))
@@ -377,7 +377,7 @@ class ArticleFootnotesPreservationTest(TestCase):
 
 
     def test_live_reading_measures_and_aramaic_dblclick(self):
-        sk = open("articles/templates/articles/includes/scripts.html", encoding="utf-8").read()
+        sk = open("articles/static/articles/js/live-reading.js", encoding="utf-8").read() + "\n" + open("articles/static/articles/css/live-reading.css", encoding="utf-8").read()
         self.assertIn("LEB_LIVE_READING_V1", sk)
         self.assertIn(".lux-measure", sk)
         self.assertIn("color: inherit;", sk)
