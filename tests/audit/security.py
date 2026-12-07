@@ -495,14 +495,23 @@ def run_checks(offline=False):
             code, body = fetch_live("/")
             if code != 200:
                 return False, f"HTTP {code}"
+            m_js = re.search(r'src=["\']([^"\']*ui-core[^"\']*\.js(?:\?[^"\']*)?)["\']', body)
+            if not m_js:
+                return False, "ui-core.js script tag not found on /"
+            parsed = urllib.parse.urlparse(m_js.group(1))
+            js_path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+            js_code, js_body = fetch_live(js_path)
+            if js_code != 200:
+                return False, f"ui-core.js HTTP {js_code} ({js_path})"
             ok = (
-                "appendSafeUserBubble" in body
-                and "buildAiRequestHeaders" in body
+                "appendSafeUserBubble" in js_body
+                and "buildAiRequestHeaders" in js_body
                 and 'nav-chat-user">${userText}' not in body
+                and 'nav-chat-user">${userText}' not in js_body
                 and "function escapeHtml(" in body
-                and "badgeTicks >= 50" in body
+                and "badgeTicks >= 50" in js_body
             )
-            return ok, ""
+            return ok, f"home=200, ui_core={js_code} ({js_path})"
 
         ok, det = chk_live_sec_02()
         record("LIVE-SEC-02", "Live home page serves XSS-safe AI chat, escaped widgets, and bounded badge timer", ok, det)
