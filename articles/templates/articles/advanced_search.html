@@ -556,7 +556,7 @@
                     <i class="bi bi-book-fill ms-2"></i>הצגת פרק מלא
                 </h5>
                 <div class="d-flex align-items-center gap-2 me-auto">
-                    <button type="button" class="btn btn-sm btn-outline-warning fw-bold" onclick="copyModalChapterText()">
+                    <button type="button" id="chapterModalCopyBtn" class="btn btn-sm btn-outline-warning fw-bold" onclick="copyModalChapterText()">
                         <i class="bi bi-clipboard ms-1"></i>העתק פרק מלא
                     </button>
                     <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal" aria-label="סגור"></button>
@@ -1396,6 +1396,43 @@ document.addEventListener('DOMContentLoaded', function() {
         return `פרק ${c}`;
     }
 
+    function getFullUnitLabels(chapterStr, bookStr) {
+        const raw = String(chapterStr || '').trim();
+        const chDisplay = formatChapterTitle(raw, bookStr);
+        if (chDisplay.startsWith('דף') || raw.startsWith('דף')) {
+            const isSingleAmud = /(?:עמוד\s*[אב]|ע["״][אב]|[.:]\s*$)/.test(raw) || /(?:עמוד\s*[אב]|ע["״][אב]|[.:]\s*$)/.test(chDisplay);
+            if (isSingleAmud) {
+                return {
+                    showBtn: 'הצג עמוד מלא',
+                    copyBtn: 'העתק עמוד מלא',
+                    loadingText: 'טוען את העמוד המלא...',
+                    emptyText: 'לא נמצאו שורות נוספות לעמוד זה.',
+                    errorText: 'שגיאה בטעינת העמוד המלא.',
+                    browseBadge: 'עיון בעמוד מלא',
+                    actionTitle: 'עמוד מלא'
+                };
+            }
+            return {
+                showBtn: 'הצג דף מלא',
+                copyBtn: 'העתק דף מלא',
+                loadingText: 'טוען את הדף המלא...',
+                emptyText: 'לא נמצאו שורות נוספות לדף זה.',
+                errorText: 'שגיאה בטעינת הדף המלא.',
+                browseBadge: 'עיון בדף מלא',
+                actionTitle: 'דף מלא'
+            };
+        }
+        return {
+            showBtn: 'הצג פרק מלא',
+            copyBtn: 'העתק פרק מלא',
+            loadingText: 'טוען את הפרק המלא...',
+            emptyText: 'לא נמצאו פסוקים נוספים לפרק זה.',
+            errorText: 'שגיאה בטעינת הפרק המלא.',
+            browseBadge: 'עיון בפרק מלא',
+            actionTitle: 'פרק מלא'
+        };
+    }
+
     function renderSkipsButtons(availableSkips, activeSkip) {
         const mode = searchActionInput.value;
         if ((mode !== 'els' && mode !== 'els_verse') || !Array.isArray(availableSkips) || availableSkips.length === 0) {
@@ -2103,6 +2140,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const matchBadge = res.match_type ? `<span class="badge bg-light text-dark border shadow-sm px-3 py-2">${res.match_type}</span>` : '';
                     const verseLabel = res.verse_label || 'פסוק';
                     const chDisplay = formatChapterTitle(res.chapter, res.book);
+                    const unitLabels = getFullUnitLabels(res.chapter, res.book);
                     const hebVerse = toHebrewLetters(res.verse);
                     const safeBook = escapeJsAndHtml(res.book);
                     const safeChapter = escapeJsAndHtml(res.chapter);
@@ -2125,7 +2163,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                         <i class="bi bi-stars"></i> ניתוח AI של הנתונים
                                     </button>
                                     <button type="button" class="result-action-btn" data-result-idx="${idx}" data-modal-trigger="chapter" onclick="openFullChapterModalByIdx(${idx}, this)">
-                                        <i class="bi bi-arrows-fullscreen"></i> הצג פרק מלא
+                                        <i class="bi bi-arrows-fullscreen"></i> ${unitLabels.showBtn}
                                     </button>
                                     <button type="button" class="result-action-btn" onclick="copySingleResult(${idx})">
                                         <i class="bi bi-clipboard"></i> העתק
@@ -2224,6 +2262,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 syncBrowserUrlFromState();
                 panelTitle.innerHTML = `<i class="bi bi-book-half ms-2" style="color: #d4af37;"></i>עיון במקור: ${escapeHtml(bName)} — ${escapeHtml(chDisplay)}`;
 
+                const quickUnitLabels = getFullUnitLabels(chName, bName);
                 lastFetchedResults = data.verses.map(v => ({
                     book: bName,
                     chapter: chName,
@@ -2231,11 +2270,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     verse: toHebrewLetters(v.verse),
                     verse_label: vLabel,
                     text: v.text,
-                    match_type: 'עיון בפרק מלא'
+                    match_type: quickUnitLabels.browseBadge
                 }));
                 lastSearchMeta = {
                     query: `${bName} ${chDisplay}`,
-                    actionTitle: 'פרק מלא',
+                    actionTitle: quickUnitLabels.actionTitle,
                     total: data.verses.length
                 };
                 exportToolbar.style.display = 'flex';
@@ -2746,6 +2785,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const titleEl = document.getElementById('chapterModalTitle');
         const bodyEl = document.getElementById('chapterModalBody');
         const chDisplay = formatChapterTitle(chapterName, bookName);
+        const unitLabels = getFullUnitLabels(chapterName, bookName);
+        const copyBtnEl = document.getElementById('chapterModalCopyBtn');
         const reqSeq = ++chapterModalRequestSeq;
 
         if (modalEl && modalEl.__scrollTimer) {
@@ -2753,11 +2794,14 @@ document.addEventListener('DOMContentLoaded', function() {
             modalEl.__scrollTimer = null;
         }
 
+        if (copyBtnEl) {
+            copyBtnEl.innerHTML = `<i class="bi bi-clipboard ms-1"></i>${unitLabels.copyBtn}`;
+        }
         titleEl.innerHTML = `<i class="bi bi-book-fill ms-2"></i>${escapeHtml(bookName)} — ${escapeHtml(chDisplay)}`;
         bodyEl.innerHTML = `
             <div class="text-center py-5">
                 <div class="spinner-border text-warning" role="status"></div>
-                <p class="mt-3 fw-bold text-muted">טוען את הפרק המלא...</p>
+                <p class="mt-3 fw-bold text-muted">${unitLabels.loadingText}</p>
             </div>
         `;
 
@@ -2771,7 +2815,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const verses = data.verses || [];
                 const vLbl = data.verse_label || verseLabel || 'פסוק';
                 if (!verses.length) {
-                    bodyEl.innerHTML = `<div class="alert alert-warning">לא נמצאו פסוקים נוספים לפרק זה.</div>`;
+                    bodyEl.innerHTML = `<div class="alert alert-warning">${unitLabels.emptyText}</div>`;
                     return;
                 }
 
@@ -2809,7 +2853,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }, 220);
             })
             .catch(() => {
-                bodyEl.innerHTML = `<div class="alert alert-danger">שגיאה בטעינת הפרק המלא.</div>`;
+                bodyEl.innerHTML = `<div class="alert alert-danger">${unitLabels.errorText}</div>`;
             });
     };
 

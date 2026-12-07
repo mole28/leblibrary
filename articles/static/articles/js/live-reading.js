@@ -204,6 +204,19 @@
         }
 
         const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, A: 1, BUTTON: 1, INPUT: 1, TEXTAREA: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, SUP: 1 };
+        const KAV_PAGE_CTX_RE = /(?:^|[^\u05D0-\u05EA])(?:[והבלמשכ]{0,2}דף|עמוד|[והבלמשכ]{0,2}עמ['׳\u05F3])\s*$/;
+
+        function getPrecedingMeasureContext(textNode, offset) {
+            const before = textNode.nodeValue.substring(0, offset);
+            if (before.trim().length > 0) return before;
+            let prev = textNode.previousSibling;
+            while (prev) {
+                const txt = prev.textContent || '';
+                if (txt.trim().length > 0) return txt + before;
+                prev = prev.previousSibling;
+            }
+            return before;
+        }
 
         function walkMeasures(node) {
             if (node.nodeType === 1) {
@@ -246,6 +259,12 @@
                     // מניעת כפילות כ' לפני כזית/כביצה
                     const pref = match[2] || '';
                     if ((unitKey === 'kzayit' || unitKey === 'beitza') && pref === 'כ') continue;
+
+                    // מניעת זיהוי "קב" כמידת נפח כאשר היא באה אחרי "דף" / "עמ'" / "עמוד" (למשל "דף קב")
+                    if (unitKey === 'kav' && unitWord === 'קב' && !match[1] && !pref) {
+                        const prevCtx = getPrecedingMeasureContext(node, start);
+                        if (KAV_PAGE_CTX_RE.test(prevCtx)) continue;
+                    }
 
                     const qty = parseQty(match[1]);
                     hasMatch = true;
