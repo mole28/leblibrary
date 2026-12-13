@@ -726,12 +726,6 @@
             cancelSpeechPolling();
             if (data.audio_url) {
                 currentAudio = new Audio(data.audio_url);
-                currentAudio.play();
-                isPlaying = true;
-                speechText.innerText = 'עצור הקראה';
-                speechIcon.className = 'bi bi-pause-fill';
-                if (restartBtn) restartBtn.style.display = 'inline-block';
-
                 currentAudio.onended = function() {
                     isPlaying = false;
                     currentAudio = null;
@@ -739,6 +733,25 @@
                     speechIcon.className = 'bi bi-volume-up-fill';
                     if (restartBtn) restartBtn.style.display = 'none';
                 };
+                const playPromise = currentAudio.play();
+                if (playPromise && typeof playPromise.then === 'function') {
+                    playPromise.then(function() {
+                        isPlaying = true;
+                        speechText.innerText = 'עצור הקראה';
+                        speechIcon.className = 'bi bi-pause-fill';
+                        if (restartBtn) restartBtn.style.display = 'inline-block';
+                    }).catch(function() {
+                        isPlaying = false;
+                        speechText.innerText = 'לחץ להפעלה';
+                        speechIcon.className = 'bi bi-play-fill';
+                        if (restartBtn) restartBtn.style.display = 'inline-block';
+                    });
+                } else {
+                    isPlaying = true;
+                    speechText.innerText = 'עצור הקראה';
+                    speechIcon.className = 'bi bi-pause-fill';
+                    if (restartBtn) restartBtn.style.display = 'inline-block';
+                }
             } else if (data.error) {
                 alert("שגיאה ביצירת שמע: " + data.error);
                 speechText.innerText = 'שגיאה';

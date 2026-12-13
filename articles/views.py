@@ -1349,12 +1349,77 @@ def apply_tts_dictionary(text):
 
     return text.strip()
 
+def _split_tts_chunks(text, max_chars=2500):
+    chunks = []
+    current = []
+    current_len = 0
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        while len(line) > max_chars:
+            cut = line.rfind(" ", 0, max_chars)
+            if cut <= 0:
+                cut = max_chars
+            if current:
+                chunks.append("\n".join(current))
+                current, current_len = [], 0
+            chunks.append(line[:cut].strip())
+            line = line[cut:].strip()
+        if current and current_len + len(line) + 1 > max_chars:
+            chunks.append("\n".join(current))
+            current, current_len = [line], len(line)
+        else:
+            current.append(line)
+            current_len += len(line) + 1
+    if current:
+        chunks.append("\n".join(current))
+    return chunks
+
+
 def generate_audio_sync(text, file_path):
     tmp_path = f"{file_path}.{os.getpid()}.{threading.get_ident()}.tmp"
+    chunks = _split_tts_chunks(text)
+    if not chunks:
+        raise ValueError("Empty text for TTS generation")
+
+    async def _synth_chunk(chunk_text, voice):
+        audio_parts = []
+        communicate = edge_tts.Communicate(chunk_text, voice)
+        async for message in communicate.stream():
+            if message.get("type") == "audio" and message.get("data"):
+                audio_parts.append(message["data"])
+        if not audio_parts:
+            raise OSError("No audio bytes received for chunk")
+        return b"".join(audio_parts)
+
+    async def _generate_with_voice(voice):
+        with open(tmp_path, "wb") as out_f:
+            for chunk in chunks:
+                last_chunk_err = None
+                for attempt in range(2):
+                    try:
+                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=60)
+                        out_f.write(data)
+                        last_chunk_err = None
+                        break
+                    except Exception as exc:
+                        last_chunk_err = exc
+                        if attempt == 0:
+                            await asyncio.sleep(1.0)
+                if last_chunk_err is not None:
+                    raise last_chunk_err
 
     async def _generate():
-        communicate = edge_tts.Communicate(text, "he-IL-AvriNeural")
-        await asyncio.wait_for(communicate.save(tmp_path), timeout=90)
+        last_err = None
+        for voice in ("he-IL-AvriNeural", "he-IL-HilaNeural"):
+            try:
+                await _generate_with_voice(voice)
+                return
+            except Exception as exc:
+                last_err = exc
+                logger.warning("Edge-TTS failed with voice %s: %s", voice, exc)
+        raise last_err
 
     try:
         asyncio.run(_generate())
@@ -1416,16 +1481,21 @@ def _collect_book_audio_text(book):
 
 def _spawn_audio_generation_job(job_key, file_path, text_builder):
     lock_cache_key = f"audio_gen_lock_{job_key}"
+    err_cache_key = f"audio_gen_err_{job_key}"
     with _AUDIO_JOBS_LOCK:
         if job_key in _AUDIO_JOBS_IN_PROGRESS:
             return False
         if len(_AUDIO_JOBS_IN_PROGRESS) >= _MAX_CONCURRENT_AUDIO_JOBS:
             return False
-        if not cache.add(lock_cache_key, 1, 240):
+        if not cache.add(lock_cache_key, 1, 300):
             return False
         _AUDIO_JOBS_IN_PROGRESS.add(job_key)
 
+    cache.delete(err_cache_key)
+
     def _worker():
+        from django.db import close_old_connections
+        close_old_connections()
         try:
             if not os.path.exists(file_path):
                 final_text = text_builder()
@@ -1433,7 +1503,9 @@ def _spawn_audio_generation_job(job_key, file_path, text_builder):
                     generate_audio_sync(final_text, file_path)
         except Exception:
             logger.exception("Background audio generation failed for %s", job_key)
+            cache.set(err_cache_key, "לא ניתן ליצור את קובץ השמע כרגע. אנא נסה שוב בעוד רגע.", 25)
         finally:
+            close_old_connections()
             cache.delete(lock_cache_key)
             with _AUDIO_JOBS_LOCK:
                 _AUDIO_JOBS_IN_PROGRESS.discard(job_key)
@@ -1496,12 +1568,16 @@ def get_article_audio(request, identifier):
 
     if not os.path.exists(file_path):
         art_id = article.id
+        job_key = f"article_{art_id}"
+        recent_err = cache.get(f"audio_gen_err_{job_key}")
+        if recent_err:
+            return JsonResponse({'error': recent_err}, status=503)
         _spawn_audio_generation_job(
-            f"article_{art_id}",
+            job_key,
             file_path,
             lambda: _collect_article_audio_text(Article.objects.get(id=art_id)),
         )
-        return JsonResponse({'status': 'generating', 'retry_after': 3}, status=202)
+        return JsonResponse({'status': 'generating', 'retry_after': 5}, status=202)
 
     file_version = int(os.path.getmtime(file_path)) if os.path.exists(file_path) else 1
     audio_url = f"{media_url}audio/{file_name}?v={file_version}"
@@ -1524,12 +1600,16 @@ def get_book_audio(request, book_id):
 
     if not os.path.exists(file_path):
         b_id = book.id
+        job_key = f"book_{b_id}"
+        recent_err = cache.get(f"audio_gen_err_{job_key}")
+        if recent_err:
+            return JsonResponse({'error': recent_err}, status=503)
         _spawn_audio_generation_job(
-            f"book_{b_id}",
+            job_key,
             file_path,
             lambda: _collect_book_audio_text(Book.objects.get(id=b_id)),
         )
-        return JsonResponse({'status': 'generating', 'retry_after': 3}, status=202)
+        return JsonResponse({'status': 'generating', 'retry_after': 5}, status=202)
 
     file_version = int(os.path.getmtime(file_path)) if os.path.exists(file_path) else 1
     audio_url = f"{media_url}audio/{file_name}?v={file_version}"
