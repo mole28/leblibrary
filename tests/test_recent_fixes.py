@@ -94,3 +94,42 @@ def test_repo_layout_and_audit_rename():
     assert not (BASE_DIR / "final_acronyms.csv").exists()
     assert (BASE_DIR / "tests/audit/system_audit.py").is_file()
     assert not (BASE_DIR / "tests/audit/platform.py").exists()
+from django.conf import settings as django_settings
+from django.test import TestCase as DjangoTestCase
+
+
+class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
+    def test_aramaic_badge_uses_css_data_letter_without_dom_duplication(self):
+        resp = self.client.get("/aramaic-translator/", secure=True)
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+        self.assertIn('.letter-group-badge::before', html)
+        self.assertIn('data-letter="', html)
+        self.assertNotIn(
+            '''<span class="letter-group-badge" aria-hidden="true">' + escapeHtml(item.first_letter)''',
+            html,
+        )
+
+    def test_aramaic_lexicon_excludes_tts_pronunciation_only_entries(self):
+        resp = self.client.get("/aramaic-translator/", secure=True)
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+        m = re.search(r'<script id="bavli-json-data" type="application/json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(m, "bavli-json-data script tag missing")
+        bavli_entries = json.loads(m.group(1))
+        leaked = [
+            e for e in bavli_entries
+            if (e.get("term") == "אחסנתיהון" and "אַחְסַנְתְּהוֹן" in e.get("he", ""))
+            or e.get("term") in {"פאפיה", "הלכך"}
+        ]
+        self.assertEqual(leaked, [], f"TTS pronunciation entries leaked into Aramaic lexicon: {leaked}")
+
+    def test_home_weekly_parasha_label_matches_random_selection(self):
+        tpl = (BASE_DIR / "articles/templates/articles/article_list.html").read_text(encoding="utf-8")
+        self.assertIn("מאמר מומלץ מפרשות השבוע:", tpl)
+        self.assertNotIn("מאמר עיוני מומלץ לפרשה:", tpl)
+
+    def test_secret_key_meets_hardening_requirements(self):
+        sk = getattr(django_settings, "SECRET_KEY", "")
+        self.assertGreaterEqual(len(sk), 50)
+        self.assertFalse(sk.startswith("django-insecure-"))

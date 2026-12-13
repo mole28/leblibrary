@@ -39,6 +39,9 @@
         background-size: cover;
         background-position: center 10%;
     }
+
+.letter-group-badge::before { content: attr(data-letter); }
+.letter-group-badge { user-select: none; -webkit-user-select: none; }
 </style>
 <div class="hero-section aramaic-hero-bg">
     <div class="hero-overlay" style="background-color: rgba(15, 23, 42, 0.68);"></div>
@@ -524,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return '<tr style="cursor: pointer;" data-quick-term="' + safeTerm + '" onclick="runQuickTerm(this.getAttribute(\'data-quick-term\'))">' +
                     '<td class="ps-4 fw-bold fs-5" style="color: ' + meta.color + '; font-family: \'Frank Ruhl Libre\', serif;">' +
                     '<button type="button" class="lexicon-term-btn" data-quick-term="' + safeTerm + '" aria-label="פתח פירוט עבור ' + safeTerm + '" onclick="event.stopPropagation(); runQuickTerm(this.getAttribute(\'data-quick-term\'))">' +
-                    '<span class="letter-group-badge" aria-hidden="true">' + escapeHtml(item.first_letter) + '</span><span>' + safeTerm + '</span>' +
+                    '<span class="letter-group-badge" data-letter="' + escapeHtml(item.first_letter) + '" aria-hidden="true"></span><span>' + safeTerm + '</span>' +
                     '</button>' +
                     '</td>' +
                     '<td class="fw-semibold text-dark">' + escapeHtml(item.he) + '</td>' +

@@ -735,8 +735,19 @@ def get_full_compiled_lexicon():
                         k_clean = k.strip()
                         if not _VALID_HEBREW_TERM_RE.match(k_clean):
                             continue
-                        v_clean = re.sub(r'[\u0591-\u05C7]', '', str(v)).strip()
-                        if k_clean and k_clean not in full_lex and v_clean != k_clean:
+                        v_raw = str(v).strip()
+                        has_nikud = bool(re.search(r'[\u0591-\u05C7]', v_raw))
+                        v_clean = re.sub(r'[\u0591-\u05C7]', '', v_raw).strip()
+                        # סינון ערכי ניקוד/הגייה של TTS (כולל הבדלי כתיב מלא/חסר כמו אחסנתיהון -> אַחְסַנְתְּהוֹן)
+                        k_skel = re.sub(r'[וי\s"\'״׳\-]', '', k_clean)
+                        v_skel = re.sub(r'[וי\s"\'״׳\-]', '', v_clean)
+                        is_acronym = any(ch in k_clean for ch in ('"', '״', "'", '׳'))
+                        is_tts_pronunciation_only = (
+                            v_clean == k_clean
+                            or k_skel == v_skel
+                            or (has_nikud and not is_acronym and len(v_clean.split()) <= len(k_clean.split()))
+                        )
+                        if k_clean and k_clean not in full_lex and not is_tts_pronunciation_only:
                             full_lex[k_clean] = {
                                 'he': str(v).strip(),
                                 'dialect': 'בבלי, ירושלמי',
