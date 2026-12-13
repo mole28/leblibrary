@@ -21,3 +21,4 @@ sentry-sdk
 requests
 pytest
 pytest-django
+gTTS>=2.5.1

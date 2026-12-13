@@ -1418,7 +1418,7 @@ def generate_audio_sync(text, file_path):
                 return
             except Exception as exc:
                 last_err = exc
-                logger.warning("Edge-TTS failed with voice %s: %s", voice, type(exc).__name__, exc)
+                logger.warning("Edge-TTS failed with voice %s: %s: %s", voice, type(exc).__name__, exc)
         raise last_err
 
     try:
@@ -1428,6 +1428,19 @@ def generate_audio_sync(text, file_path):
         else:
             raise OSError("Generated audio file was empty")
     except Exception as e:
+        # ניסיון גיבוי דרך gTTS אם Edge-TTS נחסם או נתקע מהשרת
+        try:
+            from gtts import gTTS
+            clean_gtts_text = " ".join((text or "").split())[:4500]
+            if clean_gtts_text:
+                gTTS(text=clean_gtts_text, lang="iw").save(tmp_path)
+                if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
+                    os.replace(tmp_path, file_path)
+                    logger.info("Generated audio via gTTS fallback for %s", file_path)
+                    return
+        except Exception as fallback_exc:
+            logger.warning("gTTS fallback also failed for %s: %s", file_path, fallback_exc)
+
         if os.path.exists(tmp_path):
             try:
                 os.remove(tmp_path)
