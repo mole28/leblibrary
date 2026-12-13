@@ -979,7 +979,7 @@ def books(request):
         'current_page': 'books',
     })
 
-@ratelimit(rate=60, timeout=6)
+@ratelimit(rate=60, timeout=60)
 def live_search(request):
     q = request.GET.get('q', '').strip()[:120]
     if len(q) < 2:

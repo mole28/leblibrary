@@ -745,7 +745,7 @@ def get_full_compiled_lexicon():
                         is_tts_pronunciation_only = (
                             v_clean == k_clean
                             or k_skel == v_skel
-                            or (has_nikud and not is_acronym and len(v_clean.split()) <= len(k_clean.split()))
+                            or (has_nikud and len(v_clean.split()) <= len(k_clean.split()))
                         )
                         if k_clean and k_clean not in full_lex and not is_tts_pronunciation_only:
                             full_lex[k_clean] = {
@@ -780,6 +780,10 @@ def get_full_compiled_lexicon():
         except Exception:
             logger.warning('Failed loading learned aramaic cache %s', learned_path, exc_info=True)
 
+    full_lex = {
+        k: info for k, info in full_lex.items()
+        if re.sub(r'[\u0591-\u05C7]', '', str(info.get('he', ''))).strip() != k.strip()
+    }
     _COMPILED_LEXICON_CACHE = full_lex
     return full_lex
 

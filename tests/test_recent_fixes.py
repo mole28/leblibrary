@@ -133,3 +133,17 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
         sk = getattr(django_settings, "SECRET_KEY", "")
         self.assertGreaterEqual(len(sk), 50)
         self.assertFalse(sk.startswith("django-insecure-"))
+
+    def test_aramaic_compiled_lexicon_has_no_tts_or_identical_leaks(self):
+        from articles.aramaic_engine import get_full_compiled_lexicon
+
+        lex = get_full_compiled_lexicon()
+        self.assertGreater(len(lex), 2000)
+        leaks = []
+        for k, info in lex.items():
+            v_raw = str(info.get("he", "")).strip()
+            has_nikud = bool(re.search(r"[\u0591-\u05C7]", v_raw))
+            v_clean = re.sub(r"[\u0591-\u05C7]", "", v_raw).strip()
+            if v_clean == k.strip() or (has_nikud and len(v_clean.split()) <= len(k.strip().split())):
+                leaks.append((k, v_raw))
+        self.assertEqual(leaks, [], f"Found TTS/identical leaks in compiled Aramaic lexicon: {leaks[:10]}")
