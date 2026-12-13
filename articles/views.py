@@ -1399,7 +1399,7 @@ def generate_audio_sync(text, file_path):
                 last_chunk_err = None
                 for attempt in range(1):
                     try:
-                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=25)
+                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=5)
                         out_f.write(data)
                         last_chunk_err = None
                         break
@@ -1431,12 +1431,14 @@ def generate_audio_sync(text, file_path):
         # ניסיון גיבוי דרך gTTS אם Edge-TTS נחסם או נתקע מהשרת
         try:
             from gtts import gTTS
-            clean_gtts_text = " ".join((text or "").split())[:4500]
-            if clean_gtts_text:
-                gTTS(text=clean_gtts_text, lang="iw").save(tmp_path)
+            gtts_chunks = _split_tts_chunks(" ".join((text or "").split()), max_chars=1200)
+            if gtts_chunks:
+                with open(tmp_path, "wb") as out_f:
+                    for part in gtts_chunks:
+                        gTTS(text=part, lang="iw").write_to_fp(out_f)
                 if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
                     os.replace(tmp_path, file_path)
-                    logger.info("Generated audio via gTTS fallback for %s", file_path)
+                    logger.info("Generated audio via gTTS fallback (%d chunks) for %s", len(gtts_chunks), file_path)
                     return
         except Exception as fallback_exc:
             logger.warning("gTTS fallback also failed for %s: %s", file_path, fallback_exc)
