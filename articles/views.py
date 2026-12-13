@@ -979,7 +979,7 @@ def books(request):
         'current_page': 'books',
     })
 
-@ratelimit(rate=60, timeout=60)
+@ratelimit(rate=60, timeout=25)
 def live_search(request):
     q = request.GET.get('q', '').strip()[:120]
     if len(q) < 2:
@@ -1349,7 +1349,7 @@ def apply_tts_dictionary(text):
 
     return text.strip()
 
-def _split_tts_chunks(text, max_chars=2500):
+def _split_tts_chunks(text, max_chars=600):
     chunks = []
     current = []
     current_len = 0
@@ -1418,7 +1418,7 @@ def generate_audio_sync(text, file_path):
                 return
             except Exception as exc:
                 last_err = exc
-                logger.warning("Edge-TTS failed with voice %s: %s", voice, exc)
+                logger.warning("Edge-TTS failed with voice %s: %s", voice, type(exc).__name__, exc)
         raise last_err
 
     try:
