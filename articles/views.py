@@ -979,7 +979,7 @@ def books(request):
         'current_page': 'books',
     })
 
-@ratelimit(rate=60, timeout=25)
+@ratelimit(rate=60, timeout=6)
 def live_search(request):
     q = request.GET.get('q', '').strip()[:120]
     if len(q) < 2:
@@ -1397,7 +1397,7 @@ def generate_audio_sync(text, file_path):
         with open(tmp_path, "wb") as out_f:
             for chunk in chunks:
                 last_chunk_err = None
-                for attempt in range(2):
+                for attempt in range(1):
                     try:
                         data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=25)
                         out_f.write(data)
