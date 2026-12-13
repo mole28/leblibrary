@@ -1399,7 +1399,7 @@ def generate_audio_sync(text, file_path):
                 last_chunk_err = None
                 for attempt in range(2):
                     try:
-                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=60)
+                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=25)
                         out_f.write(data)
                         last_chunk_err = None
                         break
