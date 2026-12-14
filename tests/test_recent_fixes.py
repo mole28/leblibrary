@@ -250,7 +250,7 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
         resp = c.get(f"/article/{art.slug}/", secure=True)
         self.assertEqual(resp.status_code, 200)
         html = resp.content.decode("utf-8")
-        self.assertIn("yt-video-promo", html)
+        self.assertIn('class="yt-video-promo', html)
         self.assertIn("https://www.youtube.com/watch?v=0P517UKpamk", html)
         self.assertIn('rel="noopener noreferrer"', html)
 
@@ -259,4 +259,4 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
         self.assertEqual(art.youtube_video_id, "")
         art.save()
         resp2 = c.get(f"/article/{art.slug}/", secure=True)
-        self.assertNotIn("yt-video-promo", resp2.content.decode("utf-8"))
+        self.assertNotIn('class="yt-video-promo', resp2.content.decode("utf-8"))
