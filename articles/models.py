@@ -387,7 +387,7 @@ def normalize_article_footnotes_html(html_content):
             if sig_body:
                 body_div = soup.new_tag(
                     'div',
-                    attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0;'},
+                    attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0; width: 100%; text-align: justify;'},
                 )
                 for node in sig_body:
                     if getattr(node, 'name', None) == 'p' and not node.get_text(strip=True) and not node.find('a'):
@@ -410,6 +410,30 @@ def normalize_article_footnotes_html(html_content):
                     sep = '; ' if (br_style and not br_style.endswith(';')) else (' ' if br_style else '')
                     br['style'] = f"{br_style}{sep}flex-shrink: 0;"
                 target_el.append(br)
+
+    for target_el in fn_target_divs.values():
+        t_classes = list(target_el.get('class') or [])
+        if 'footnote-item' not in t_classes:
+            t_classes.append('footnote-item')
+            target_el['class'] = t_classes
+        body_el = target_el.find('div', class_='footnote-body', recursive=False)
+        if body_el is None:
+            direct_divs = target_el.find_all('div', recursive=False)
+            if direct_divs:
+                body_el = direct_divs[0]
+                b_classes = list(body_el.get('class') or [])
+                if 'footnote-body' not in b_classes:
+                    b_classes.append('footnote-body')
+                    body_el['class'] = b_classes
+        backref = target_el.find('a', class_='footnote-backref', recursive=False)
+        if backref is not None and body_el is not None:
+            backref.extract()
+            if backref.has_attr('style'):
+                del backref['style']
+            inner_ps = [p for p in body_el.find_all('p', recursive=False) if p.get_text(strip=True)]
+            dest = inner_ps[-1] if inner_ps else body_el
+            dest.append(soup.new_string('\u00a0'))
+            dest.append(backref)
 
     return str(soup)
 
@@ -450,7 +474,7 @@ def process_mammoth_html(raw_html):
         hr = soup.new_tag('hr', style='border: 0; border-top: 5px solid #2c3e50; margin: 60px 0 40px 0; opacity: 1;')
         h2 = soup.new_tag('h2', style='text-align: center; color: #d4af37; margin-bottom: 30px; font-weight: bold;')
         h2.string = "הערות שוליים"
-        container = soup.new_tag('div', attrs={'class': 'custom-footnotes-container', 'style': 'font-size: 1.1em; line-height: 1.8; margin-right: 10px;'})
+        container = soup.new_tag('div', attrs={'class': 'custom-footnotes-container', 'style': 'font-size: 1.1em; line-height: 1.8; margin-right: 0; width: 100%;'})
 
         for fn_id, li_tag in footnotes_dict.items():
             num = fn_id.replace('footnote-', '')
@@ -460,7 +484,7 @@ def process_mammoth_html(raw_html):
             num_span = soup.new_tag('span', style='font-weight:bold; color:#d4af37; min-width: 35px; flex-shrink: 0;')
             num_span.string = f"{num}."
 
-            content_span = soup.new_tag('div', attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0;'})
+            content_span = soup.new_tag('div', attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0; width: 100%; text-align: justify;'})
             for child in list(li_tag.contents):
                 content_span.append(child)
 
@@ -628,14 +652,14 @@ def clean_word_html(html_content):
         hr_new = soup.new_tag('hr', style='border: 0; border-top: 5px solid #2c3e50; margin: 60px 0 40px 0; opacity: 1;')
         h2 = soup.new_tag('h2', style='text-align: center; color: #d4af37; margin-bottom: 30px; font-weight: bold;')
         h2.string = "הערות שוליים"
-        container = soup.new_tag('div', attrs={'class': 'custom-footnotes-container', 'style': 'font-size: 1.1em; line-height: 1.8; margin-right: 10px;'})
+        container = soup.new_tag('div', attrs={'class': 'custom-footnotes-container', 'style': 'font-size: 1.1em; line-height: 1.8; margin-right: 0; width: 100%;'})
 
         for fn in built_footnotes:
             div = soup.new_tag('div', style='margin-bottom: 15px; display: flex; align-items: flex-start;')
             div['id'] = f"footnote-{fn['num']}"
             num_span = soup.new_tag('span', style='font-weight:bold; color:#d4af37; min-width: 35px; flex-shrink: 0;')
             num_span.string = f"{fn['num']}."
-            content_span = soup.new_tag('div', attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0;'})
+            content_span = soup.new_tag('div', attrs={'class': 'footnote-body', 'style': 'flex: 1 1 0%; min-width: 0; width: 100%; text-align: justify;'})
             for el in fn['elements']:
                 if el.name == 'p':
                     el.unwrap()

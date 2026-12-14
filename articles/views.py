@@ -1377,11 +1377,99 @@ def _split_tts_chunks(text, max_chars=600):
     return chunks
 
 
+def _group_chunks_for_azure(chunks, max_chars=2400):
+    grouped, cur = [], ""
+    for ch in chunks:
+        ch = (ch or "").strip()
+        if not ch:
+            continue
+        if cur and len(cur) + 1 + len(ch) <= max_chars:
+            cur = f"{cur}\n{ch}"
+        else:
+            if cur:
+                grouped.append(cur)
+            cur = ch
+    if cur:
+        grouped.append(cur)
+    return grouped
+
+
+def _generate_audio_via_azure(chunks, tmp_path, azure_key, azure_region, voice="he-IL-AvriNeural"):
+    import time
+    import urllib.error
+    import urllib.request
+    from xml.sax.saxutils import escape as xml_escape
+
+    endpoint = f"https://{azure_region}.tts.speech.microsoft.com/cognitiveservices/v1"
+    grouped = _group_chunks_for_azure(chunks, max_chars=2400)
+    with open(tmp_path, "wb") as out_f:
+        for chunk in grouped:
+            ssml = (
+                "<speak version='1.0' xml:lang='he-IL'>"
+                f"<voice xml:lang='he-IL' xml:gender='Male' name='{voice}'>"
+                f"{xml_escape(chunk)}"
+                "</voice></speak>"
+            ).encode("utf-8")
+            last_err = None
+            for attempt in range(3):
+                req = urllib.request.Request(
+                    endpoint,
+                    data=ssml,
+                    headers={
+                        "Ocp-Apim-Subscription-Key": azure_key,
+                        "Content-Type": "application/ssml+xml",
+                        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+                        "User-Agent": "LebLibraryTTS/1.0",
+                    },
+                    method="POST",
+                )
+                try:
+                    with _IPV4_OPENER.open(req, timeout=25) as resp:
+                        audio_bytes = resp.read()
+                    if not audio_bytes:
+                        raise OSError("Azure Speech returned empty audio")
+                    out_f.write(audio_bytes)
+                    last_err = None
+                    break
+                except urllib.error.HTTPError as exc:
+                    last_err = exc
+                    if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                        time.sleep(2.5 * (attempt + 1))
+                    else:
+                        raise
+                except Exception as exc:
+                    last_err = exc
+                    if attempt < 2:
+                        time.sleep(1.5 * (attempt + 1))
+                    else:
+                        raise
+            if last_err is not None:
+                raise last_err
+
+
 def generate_audio_sync(text, file_path):
     tmp_path = f"{file_path}.{os.getpid()}.{threading.get_ident()}.tmp"
     chunks = _split_tts_chunks(text)
     if not chunks:
         raise ValueError("Empty text for TTS generation")
+
+    azure_key = (os.environ.get("AZURE_SPEECH_KEY", "") or getattr(settings, "AZURE_SPEECH_KEY", "")).strip()
+    azure_region = (os.environ.get("AZURE_SPEECH_REGION", "") or getattr(settings, "AZURE_SPEECH_REGION", "") or "westeurope").strip()
+
+    if azure_key:
+        try:
+            _generate_audio_via_azure(chunks, tmp_path, azure_key, azure_region, voice="he-IL-AvriNeural")
+            if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 1024:
+                os.replace(tmp_path, file_path)
+                return
+            raise OSError("Azure Speech produced empty audio file")
+        except Exception as exc:
+            logger.warning("Azure Speech TTS failed (%s: %s); falling back to Edge-TTS", type(exc).__name__, exc)
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    logger.debug("Failed removing temp Azure audio file %s", tmp_path, exc_info=True)
 
     async def _synth_chunk(chunk_text, voice):
         audio_parts = []
@@ -1397,33 +1485,25 @@ def generate_audio_sync(text, file_path):
         with open(tmp_path, "wb") as out_f:
             for chunk in chunks:
                 last_chunk_err = None
-                for attempt in range(1):
+                for attempt in range(2):
                     try:
-                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=5)
+                        data = await asyncio.wait_for(_synth_chunk(chunk, voice), timeout=10)
                         out_f.write(data)
                         last_chunk_err = None
                         break
                     except Exception as exc:
                         last_chunk_err = exc
                         if attempt == 0:
-                            await asyncio.sleep(1.0)
+                            await asyncio.sleep(1.5)
                 if last_chunk_err is not None:
                     raise last_chunk_err
 
     async def _generate():
-        last_err = None
-        for voice in ("he-IL-AvriNeural", "he-IL-HilaNeural"):
-            try:
-                await _generate_with_voice(voice)
-                return
-            except Exception as exc:
-                last_err = exc
-                logger.warning("Edge-TTS failed with voice %s: %s: %s", voice, type(exc).__name__, exc)
-        raise last_err
+        await _generate_with_voice("he-IL-AvriNeural")
 
     try:
         asyncio.run(_generate())
-        if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
+        if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 1024:
             os.replace(tmp_path, file_path)
         else:
             raise OSError("Generated audio file was empty")
@@ -1433,7 +1513,7 @@ def generate_audio_sync(text, file_path):
                 os.remove(tmp_path)
             except OSError:
                 logger.debug('Failed removing temp audio file %s', tmp_path, exc_info=True)
-        raise RuntimeError(f"Edge-TTS Error: {str(e)}") from e
+        raise RuntimeError(f"TTS Error: {str(e)}") from e
 
 def _collect_article_audio_text(article):
     raw_text = f"{article.title}. {article.content or ''}"
@@ -1479,7 +1559,7 @@ def _collect_book_audio_text(book):
         logger.warning("Failed collecting chapters for book audio %s", book.pk)
     return apply_tts_dictionary(raw_text)
 
-def _spawn_audio_generation_job(job_key, file_path, text_builder):
+def _spawn_audio_generation_job(job_key, file_path, text_builder, force=False):
     lock_cache_key = f"audio_gen_lock_{job_key}"
     err_cache_key = f"audio_gen_err_{job_key}"
     with _AUDIO_JOBS_LOCK:
@@ -1497,13 +1577,15 @@ def _spawn_audio_generation_job(job_key, file_path, text_builder):
         from django.db import close_old_connections
         close_old_connections()
         try:
-            if not os.path.exists(file_path):
+            has_valid = os.path.exists(file_path) and os.path.getsize(file_path) >= 1024
+            if force or not has_valid:
                 final_text = text_builder()
                 if final_text:
                     generate_audio_sync(final_text, file_path)
         except Exception:
             logger.exception("Background audio generation failed for %s", job_key)
-            cache.set(err_cache_key, "לא ניתן ליצור את קובץ השמע כרגע. אנא נסה שוב בעוד רגע.", 25)
+            if not (os.path.exists(file_path) and os.path.getsize(file_path) >= 1024):
+                cache.set(err_cache_key, "לא ניתן ליצור את קובץ השמע כרגע. אנא נסה שוב בעוד רגע.", 25)
         finally:
             close_old_connections()
             cache.delete(lock_cache_key)
@@ -1514,7 +1596,7 @@ def _spawn_audio_generation_job(job_key, file_path, text_builder):
     t.start()
     return True
 
-def generate_article_audio_background(article_id):
+def generate_article_audio_background(article_id, force=False):
     try:
         article = Article.objects.get(id=article_id)
         if not article.is_published:
@@ -1523,11 +1605,13 @@ def generate_article_audio_background(article_id):
         audio_dir = os.path.join(base_media, 'audio')
         os.makedirs(audio_dir, exist_ok=True)
         file_path = os.path.join(audio_dir, f"article_{article.id}.mp3")
-        if not os.path.exists(file_path):
+        has_valid = os.path.exists(file_path) and os.path.getsize(file_path) >= 1024
+        if force or not has_valid:
             _spawn_audio_generation_job(
                 f"article_{article.id}",
                 file_path,
                 lambda: _collect_article_audio_text(Article.objects.get(id=article_id)),
+                force=force,
             )
     except Exception:
         logger.warning("Failed scheduling background article audio for %s", article_id)
@@ -1535,15 +1619,7 @@ def generate_article_audio_background(article_id):
 @receiver(post_save, sender=Article)
 def trigger_article_audio_pregeneration(sender, instance, created, **kwargs):
     if instance.is_published:
-        base_media = getattr(settings, 'MEDIA_ROOT', os.path.join(settings.BASE_DIR, 'media'))
-        file_path = os.path.join(base_media, 'audio', f"article_{instance.id}.mp3")
-        if os.path.exists(file_path):
-            try:
-                os.remove(file_path)
-            except OSError:
-                logger.warning('Failed removing stale audio file %s', file_path, exc_info=True)
-
-        transaction.on_commit(lambda: generate_article_audio_background(instance.id))
+        transaction.on_commit(lambda: generate_article_audio_background(instance.id, force=True))
 
 @ratelimit(rate=20, timeout=300)
 def get_article_audio(request, identifier):
@@ -1566,7 +1642,7 @@ def get_article_audio(request, identifier):
     file_path = os.path.join(audio_dir, file_name)
     media_url = getattr(settings, 'MEDIA_URL', '/media/')
 
-    if not os.path.exists(file_path):
+    if not os.path.exists(file_path) or os.path.getsize(file_path) < 1024:
         art_id = article.id
         job_key = f"article_{art_id}"
         recent_err = cache.get(f"audio_gen_err_{job_key}")
@@ -1598,7 +1674,7 @@ def get_book_audio(request, book_id):
     file_path = os.path.join(audio_dir, file_name)
     media_url = getattr(settings, 'MEDIA_URL', '/media/')
 
-    if not os.path.exists(file_path):
+    if not os.path.exists(file_path) or os.path.getsize(file_path) < 1024:
         b_id = book.id
         job_key = f"book_{b_id}"
         recent_err = cache.get(f"audio_gen_err_{job_key}")

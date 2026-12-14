@@ -147,3 +147,63 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
             if v_clean == k.strip() or (has_nikud and len(v_clean.split()) <= len(k.strip().split())):
                 leaks.append((k, v_raw))
         self.assertEqual(leaks, [], f"Found TTS/identical leaks in compiled Aramaic lexicon: {leaks[:10]}")
+
+    def test_article_footnotes_full_width_and_inline_backref(self):
+        from bs4 import BeautifulSoup
+        from articles.models import normalize_article_footnotes_html
+
+        raw_html = (
+            '<p>טקסט מאמר עם הפניה <sup><a href="#footnote-1" class="footnote-ref">[1]</a></sup>.</p>'
+            '<div class="custom-footnotes-container" style="margin-right: 10px;">'
+            '<div id="footnote-1" style="margin-bottom: 15px; display: flex; align-items: flex-start;">'
+            '<span style="min-width: 35px; flex-shrink: 0;">1.</span>'
+            '<div class="footnote-body" style="flex: 1 1 0%; min-width: 0;">'
+            'טקסט ארוך של הערת שוליים שאמור להיפרס עד סוף השורה בצורה נקייה ומקצועית.'
+            '</div>'
+            '</div></div>'
+        )
+        normalized = normalize_article_footnotes_html(raw_html)
+        soup = BeautifulSoup(normalized, "html.parser")
+        fn_div = soup.find(id="footnote-1")
+        self.assertIsNotNone(fn_div)
+        self.assertIn("footnote-item", fn_div.get("class") or [])
+        body_div = fn_div.find("div", class_="footnote-body", recursive=False)
+        self.assertIsNotNone(body_div)
+        # ודא שחץ החזרה יושב בתוך footnote-body ולא כעמודת flex נפרדת
+        self.assertIsNone(fn_div.find("a", class_="footnote-backref", recursive=False))
+        self.assertIsNotNone(body_div.find("a", class_="footnote-backref"))
+
+        tpl = (BASE_DIR / "articles/templates/articles/article_detail.html").read_text(encoding="utf-8")
+        self.assertIn(".custom-footnotes-container .footnote-body", tpl)
+        self.assertIn("text-align: justify !important;", tpl)
+
+    def test_tts_azure_support_and_non_destructive_regeneration(self):
+        import tempfile
+        from unittest import mock
+        from articles import views as v_mod
+
+        v_src = (BASE_DIR / "articles/views.py").read_text(encoding="utf-8")
+        self.assertIn("def _generate_audio_via_azure(", v_src)
+        self.assertIn("AZURE_SPEECH_KEY", v_src)
+        self.assertIn("he-IL-AvriNeural", v_src)
+        self.assertNotIn("he-IL-HilaNeural", v_src)
+        self.assertIn("os.path.getsize(file_path) < 1024", v_src)
+
+        # ודא ש-trigger_article_audio_pregeneration אינו מוחק קובץ שמע קיים לפני שהחדש מוכן
+        trig_start = v_src.index("def trigger_article_audio_pregeneration(")
+        trig_end = v_src.index("@ratelimit(", trig_start)
+        self.assertNotIn("os.remove", v_src[trig_start:trig_end])
+
+        # בדיקת קיבוץ מקטעים ל-Azure
+        grouped = v_mod._group_chunks_for_azure(["א" * 1000, "ב" * 1000, "ג" * 1000], max_chars=2200)
+        self.assertEqual(len(grouped), 2)
+
+        # בדיקת החלפה אטומית: כישלון יצירה לא מוחק קובץ שמע תקין קיים
+        with tempfile.TemporaryDirectory() as tmpdir:
+            existing = pathlib.Path(tmpdir) / "article_999.mp3"
+            existing.write_bytes(b"VALID_MP3" * 200)
+            with mock.patch.dict(os.environ, {"AZURE_SPEECH_KEY": ""}, clear=False),                  mock.patch.object(v_mod.edge_tts, "Communicate", side_effect=RuntimeError("blocked")):
+                with self.assertRaises(RuntimeError):
+                    v_mod.generate_audio_sync("טקסט לבדיקה", str(existing))
+            self.assertTrue(existing.exists())
+            self.assertEqual(existing.read_bytes(), b"VALID_MP3" * 200)

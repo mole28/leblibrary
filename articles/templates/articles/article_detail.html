@@ -1302,5 +1302,47 @@
         border-radius: 6px;
         animation: fnTargetPulse 2.2s ease-out;
     }
+
+    .custom-footnotes-container {
+        width: 100% !important;
+        max-width: none !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        padding-right: 0 !important;
+        padding-left: 0 !important;
+    }
+    .custom-footnotes-container > div[id^="footnote-"],
+    .custom-footnotes-container > .footnote-item {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
+    .custom-footnotes-container .footnote-body {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        text-align: justify !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .custom-footnotes-container .footnote-body p {
+        text-align: justify !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        max-width: none !important;
+    }
+    .custom-footnotes-container .footnote-backref {
+        display: inline !important;
+        margin-right: 0.35em !important;
+        margin-left: 0 !important;
+        float: none !important;
+        white-space: nowrap;
+    }
+
 </style>
 {% endblock %}
