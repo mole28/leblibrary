@@ -253,6 +253,7 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
         self.assertIn('class="yt-video-promo', html)
         self.assertIn("https://www.youtube.com/watch?v=0P517UKpamk", html)
         self.assertIn('rel="noopener noreferrer"', html)
+        self.assertLess(html.index('class="yt-video-promo'), html.index('<header class="text-center mb-5">'))
 
         # קישור לא תקין או ריק לא מציג כרטיס
         art.youtube_url = "javascript:alert(1)"

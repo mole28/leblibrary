@@ -69,6 +69,45 @@ def test_finding_26_deterministic_modal_focus_restoration():
     assert "let chapterModalRequestSeq = 0;" in adv_html
 
 
+
+def test_finding_27_youtube_lecture_ribbon():
+    import os, pathlib, django
+    from django.apps import apps
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
+    if not apps.ready:
+        django.setup()
+    from articles.models import Article
+    from articles.forms import ArticleForm
+
+    # 1. בדיקת חילוץ מזהה מכל פורמטי יוטיוב תקינים ודחיית קישורים לא בטוחים
+    a1 = Article(youtube_url="https://youtu.be/0P517UKpamk")
+    assert a1.youtube_video_id == "0P517UKpamk"
+    assert a1.youtube_watch_url == "https://www.youtube.com/watch?v=0P517UKpamk"
+    assert a1.youtube_thumbnail_url == "https://i.ytimg.com/vi/0P517UKpamk/hqdefault.jpg"
+
+    a2 = Article(youtube_url="https://www.youtube.com/watch?v=0P517UKpamk&feature=share")
+    assert a2.youtube_video_id == "0P517UKpamk"
+
+    a3 = Article(youtube_url="https://www.youtube.com/shorts/0P517UKpamk")
+    assert a3.youtube_video_id == "0P517UKpamk"
+
+    for bad_url in ("", "javascript:alert(1)", "https://evil.example/watch?v=0P517UKpamk", "https://youtu.be/short"):
+        assert Article(youtube_url=bad_url).youtube_video_id == "", f"Unsafe URL accepted: {bad_url}"
+
+    # 2. בדיקה שהשדה חשוף לעריכה בטופס המאמר
+    assert "youtube_url" in ArticleForm.Meta.fields
+
+    # 3. בדיקה שרצועת היוטיוב ממוקמת מעל כותרת המאמר עם הגנות אבטחה והדפסה
+    tpl_path = pathlib.Path(__file__).resolve().parent.parent / "articles" / "templates" / "articles" / "article_detail.html"
+    tpl = tpl_path.read_text(encoding="utf-8")
+    promo_pos = tpl.find('class="yt-video-promo')
+    header_pos = tpl.find('<header class="text-center mb-5">')
+    assert promo_pos != -1 and header_pos != -1 and promo_pos < header_pos, "YouTube ribbon must appear above article header"
+    assert 'rel="noopener noreferrer"' in tpl
+    assert 'target="_blank"' in tpl
+    assert "hide-in-zen" in tpl
+
+
 def main():
     offline = "--offline" in sys.argv
     results = []
@@ -81,6 +120,7 @@ def main():
         ("QA-20", "Browse book/chapter selects expose explicit labels and aria-label", test_finding_20_accessible_browse_selects),
         ("QA-24", "Export paginates full results up to 10,000 with truthful cap messaging", test_finding_24_full_export_and_truthful_cap_ui),
         ("QA-26", "Chapter modal captures trigger element and restores focus deterministically", test_finding_26_deterministic_modal_focus_restoration),
+        ("QA-27", "Article YouTube lecture ribbon validates URLs safely and renders above title header", test_finding_27_youtube_lecture_ribbon),
     ):
         try:
             fn()
@@ -136,6 +176,17 @@ def main():
             record("LIVE-24B", "Live gematria 26 multi-page export retrieves all results completely", ok24b, f"collected={total_sum}/{reported}")
         except Exception as exc:
             record("LIVE-24B", "Live gematria 26 export check", False, str(exc))
+
+        try:
+            code, body = fetch_live("/article/" + urllib.parse.quote("התפילין-וארץ-ישראל") + "/")
+            promo_pos = body.find('class="yt-video-promo')
+            header_pos = body.find('<header class="text-center mb-5">')
+            has_watch = "https://www.youtube.com/watch?v=0P517UKpamk" in body
+            has_rel = 'rel="noopener noreferrer"' in body
+            ok27 = (code == 200 and promo_pos != -1 and header_pos != -1 and promo_pos < header_pos and has_watch and has_rel)
+            record("LIVE-27", "Live /article/התפילין-וארץ-ישראל/ serves sleek YouTube ribbon above title", ok27, f"http={code}, above_header={promo_pos != -1 and promo_pos < header_pos}, watch={has_watch}")
+        except Exception as exc:
+            record("LIVE-27", "Live YouTube lecture ribbon check", False, str(exc))
 
     passed = sum(1 for _, _, ok, _ in results if ok)
     print("\n" + "=" * 84)
