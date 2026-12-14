@@ -1,5 +1,5 @@
 from django.urls import path
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect
 from django.views.generic.base import RedirectView
 from . import views
@@ -15,7 +15,7 @@ def legacy_article_id_redirect(request, pk):
         if request.user.is_superuser:
             return redirect('articles:detail', slug=article.slug, permanent=False)
         return redirect('articles:articles_index')
-    return redirect('articles:list', permanent=True)
+    raise Http404(f"המאמר '{pk}' לא נמצא.")
 
 def safe_book_detail(request, pk):
     if not Book.objects.filter(pk=pk).exists():

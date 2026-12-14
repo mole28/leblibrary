@@ -210,3 +210,24 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
                     v_mod.generate_audio_sync("טקסט לבדיקה", str(existing))
             self.assertTrue(existing.exists())
             self.assertEqual(existing.read_bytes(), b"VALID_MP3" * 200)
+
+    def test_legacy_article_redirects_and_deleted_id_404(self):
+        from urllib.parse import quote
+        from django.test import Client
+        from articles.models import Article
+
+        c = Client(HTTP_HOST="leblibrary.co.il")
+        r_missing = c.get("/article/999999/", secure=True)
+        self.assertEqual(r_missing.status_code, 404)
+
+        art = Article.objects.create(
+            title="מאמר בדיקת הפניה",
+            slug="מאמר-בדיקת-הפניה",
+            content="תוכן לבדיקת הפניית 301 נקייה.",
+            is_published=True,
+        )
+        expected_loc = f"/article/{quote(art.slug)}/"
+        for old_url in (f"/article/{art.id}/", f"/article/article-{art.id}/"):
+            resp = c.get(old_url, secure=True)
+            self.assertEqual(resp.status_code, 301)
+            self.assertEqual(resp["Location"], expected_loc)
