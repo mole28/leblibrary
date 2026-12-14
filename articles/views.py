@@ -510,7 +510,7 @@ def article_detail(request, slug):
             if request.user.is_superuser:
                 return redirect('articles:detail', slug=article.slug, permanent=False)
             return redirect('articles:articles_index')
-        return redirect('articles:articles_index', permanent=True)
+        raise Http404(f"המאמר '{slug_str}' לא נמצא.")
 
     if article:
         if not article.is_published and not request.user.is_superuser:
