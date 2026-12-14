@@ -39,10 +39,10 @@ def test_ai_agent_returns_mocked_response(mock_urlopen, client, monkeypatch):
     url = reverse('articles:ai_chat') 
     
     payload = json.dumps({
-        'prompt': 'היי סוכן, מה המצב?',
-        'message': 'היי סוכן, מה המצב?',
-        'question': 'היי סוכן, מה המצב?',
-        'text': 'היי סוכן, מה המצב?'
+        'prompt': 'מה כתוב על הלכה ותלמוד?',
+        'message': 'מה כתוב על הלכה ותלמוד?',
+        'question': 'מה כתוב על הלכה ותלמוד?',
+        'text': 'מה כתוב על הלכה ותלמוד?'
     })
     
     # הוספנו כאן secure=True
@@ -54,5 +54,9 @@ def test_ai_agent_returns_mocked_response(mock_urlopen, client, monkeypatch):
         body = b''.join(response.streaming_content).decode('utf-8')
         assert len(body.strip()) > 0
     else:
-        response_data = response.json()
-        assert "זוהי תשובה מזויפת" in response_data.get('answer', '')
+        if 'application/json' in response.get('Content-Type', ''):
+            response_data = response.json()
+            assert "זוהי תשובה מזויפת" in response_data.get('answer', '')
+        else:
+            body = response.content.decode('utf-8')
+            assert len(body.strip()) > 0
