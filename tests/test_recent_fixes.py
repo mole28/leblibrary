@@ -231,3 +231,32 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
             resp = c.get(old_url, secure=True)
             self.assertEqual(resp.status_code, 301)
             self.assertEqual(resp["Location"], expected_loc)
+
+    def test_article_youtube_video_card_and_url_validation(self):
+        from django.test import Client
+        from articles.models import Article
+
+        c = Client(HTTP_HOST="leblibrary.co.il")
+        art = Article.objects.create(
+            title="מאמר עם שיעור יוטיוב",
+            slug="מאמר-עם-שיעור-יוטיוב",
+            content="תוכן מאמר לבדיקה.",
+            is_published=True,
+            youtube_url="https://youtu.be/0P517UKpamk",
+        )
+        self.assertEqual(art.youtube_video_id, "0P517UKpamk")
+        self.assertEqual(art.youtube_watch_url, "https://www.youtube.com/watch?v=0P517UKpamk")
+
+        resp = c.get(f"/article/{art.slug}/", secure=True)
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode("utf-8")
+        self.assertIn("yt-video-promo", html)
+        self.assertIn("https://www.youtube.com/watch?v=0P517UKpamk", html)
+        self.assertIn('rel="noopener noreferrer"', html)
+
+        # קישור לא תקין או ריק לא מציג כרטיס
+        art.youtube_url = "javascript:alert(1)"
+        self.assertEqual(art.youtube_video_id, "")
+        art.save()
+        resp2 = c.get(f"/article/{art.slug}/", secure=True)
+        self.assertNotIn("yt-video-promo", resp2.content.decode("utf-8"))

@@ -713,6 +713,38 @@ class Article(models.Model):
     hebrew_date = models.CharField(max_length=100, verbose_name="תאריך עברי", blank=True)
     created_at = models.DateTimeField(default=timezone.now, verbose_name="תאריך יצירה")
     is_published = models.BooleanField(default=True, verbose_name="מפורסם")
+    youtube_url = models.URLField(
+        max_length=300,
+        blank=True,
+        default="",
+        verbose_name="קישור לשיעור ביוטיוב",
+        help_text="הדבק קישור מלא של סרטון יוטיוב (למשל https://youtu.be/... או https://www.youtube.com/watch?v=...)",
+    )
+
+    _YOUTUBE_ID_RE = re.compile(
+        r"^https?://(?:www\.|m\.)?"
+        r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/))"
+        r"([A-Za-z0-9_-]{11})(?:[?&#/].*)?$",
+        re.IGNORECASE,
+    )
+
+    @property
+    def youtube_video_id(self):
+        url = (self.youtube_url or "").strip()
+        if not url:
+            return ""
+        match = self._YOUTUBE_ID_RE.match(url)
+        return match.group(1) if match else ""
+
+    @property
+    def youtube_watch_url(self):
+        vid = self.youtube_video_id
+        return f"https://www.youtube.com/watch?v={vid}" if vid else ""
+
+    @property
+    def youtube_thumbnail_url(self):
+        vid = self.youtube_video_id
+        return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if vid else ""
 
     @property
     def hebrew_date_auto(self):
