@@ -593,6 +593,7 @@
         width: 100% !important;
         max-width: none !important;
         text-align: justify !important;
+        text-align-last: right !important;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -605,10 +606,12 @@
         max-width: none !important;
     }
     .custom-footnotes-container .footnote-backref {
-        display: inline !important;
-        margin-right: 0.35em !important;
-        margin-left: 0 !important;
-        float: none !important;
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 0.15em !important;
+        line-height: 1.8 !important;
         white-space: nowrap;
     }
 

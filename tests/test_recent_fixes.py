@@ -169,15 +169,18 @@ class AramaicParashaAndSecurityRegressionTests(DjangoTestCase):
         self.assertIn("footnote-item", fn_div.get("class") or [])
         body_div = fn_div.find("div", class_="footnote-body", recursive=False)
         self.assertIsNotNone(body_div)
-        # ודא שחץ החזרה יושב בתוך footnote-body ולא כעמודת flex נפרדת
-        self.assertIsNone(fn_div.find("a", class_="footnote-backref", recursive=False))
-        self.assertIsNotNone(body_div.find("a", class_="footnote-backref"))
+        # ודא שמתקיים המבנה של 3 ילדים ישירים (מספר, גוף ההערה, חץ חזרה) ושאין style דורסני על החץ
+        backref = fn_div.find("a", class_="footnote-backref", recursive=False)
+        self.assertIsNotNone(backref)
+        self.assertFalse(backref.has_attr("style"))
 
         tpl = (BASE_DIR / "articles/templates/articles/article_detail.html").read_text(encoding="utf-8")
         self.assertIn(".custom-footnotes-container .footnote-body", tpl)
         self.assertIn("text-align: justify !important;", tpl)
 
     def test_tts_azure_support_and_non_destructive_regeneration(self):
+        import os
+        import pathlib
         import tempfile
         from unittest import mock
         from articles import views as v_mod

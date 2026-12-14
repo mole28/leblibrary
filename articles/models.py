@@ -426,14 +426,8 @@ def normalize_article_footnotes_html(html_content):
                     b_classes.append('footnote-body')
                     body_el['class'] = b_classes
         backref = target_el.find('a', class_='footnote-backref', recursive=False)
-        if backref is not None and body_el is not None:
-            backref.extract()
-            if backref.has_attr('style'):
-                del backref['style']
-            inner_ps = [p for p in body_el.find_all('p', recursive=False) if p.get_text(strip=True)]
-            dest = inner_ps[-1] if inner_ps else body_el
-            dest.append(soup.new_string('\u00a0'))
-            dest.append(backref)
+        if backref is not None and backref.has_attr('style'):
+            del backref['style']
 
     return str(soup)
 
