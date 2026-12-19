@@ -873,19 +873,24 @@ def acronyms_view(request):
 
 def article_index(request):
     selected_cluster_id = request.GET.get('cluster', '').strip()
-    clusters_data = ClusterEngine.get_public_index_clusters(
-        is_superuser=request.user.is_superuser,
-        selected_cluster_id=selected_cluster_id
-    )
+    if selected_cluster_id:
+        clusters_data = ClusterEngine.get_public_index_clusters(
+            is_superuser=request.user.is_superuser,
+            selected_cluster_id=selected_cluster_id
+        )
+    else:
+        clusters_data = {'clusters': [], 'selected_cluster': None}
 
-    published_articles = Article.objects.filter(is_published=True).only('id', 'title', 'slug', 'created_at').order_by('title')
-    articles_count = published_articles.count()
+    published_articles = list(
+        Article.objects.filter(is_published=True).only('id', 'title', 'slug', 'created_at').order_by('title')
+    )
+    articles_count = len(published_articles)
 
     if clusters_data['selected_cluster']:
         allowed_pks = {a['pk'] for a in clusters_data['selected_cluster']['articles']}
         filtered_articles = [a for a in published_articles if a.pk in allowed_pks]
     else:
-        filtered_articles = list(published_articles)
+        filtered_articles = published_articles
 
     grouped_articles = {}
     for article in filtered_articles:

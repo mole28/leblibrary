@@ -40,7 +40,7 @@
                 <div class="col-md-10 col-lg-8">
                     <div style="position: relative; z-index: 1051;">
                         <form action="{% url 'articles:list' %}" method="get" class="input-group shadow-lg mb-3" style="border-radius: 50px; overflow: hidden; height: 55px; position: relative;">
-                            <input type="text" name="q" id="live-search-input" class="form-control px-4 fs-5 border-0" data-i18n-placeholder="search_placeholder" placeholder="חיפוש חופשי במאמרים, שו״ת וספרים..." aria-label="Search" value="{{ request.GET.q|default_if_none:'' }}" style="box-shadow: none; outline: none;" autocomplete="off">
+                            <input type="text" name="q" id="live-search-input" class="form-control px-4 fs-5 border-0" data-i18n-placeholder="search_placeholder" placeholder="חיפוש חופשי במאמרים, שו״ת וספרים..." aria-label="חיפוש חופשי במאמרים, שו״ת וספרים" value="{{ request.GET.q|default_if_none:'' }}" style="box-shadow: none; outline: none;" autocomplete="off">
                             <button class="btn btn-light bg-white border-0 px-4" type="submit" aria-label="חיפוש">
                                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="#d4af37" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="11" cy="11" r="8"></circle>
@@ -130,6 +130,10 @@
         }
         .gateway-right-text { font-size: 0.82rem; text-align: center; }
         .gateway-cta-pill { font-size: 0.8rem; padding: 4px 12px; }
+        #live-search-input { font-size: 1rem !important; padding-right: 1rem !important; padding-left: 0.75rem !important; }
+        .torah-search-pill, .torah-search-pill-ai { font-size: 0.82rem; padding: 5px 11px; }
+        .torah-search-cta-btn { font-size: 1.05rem; padding: 12px 18px; }
+        [role="tablist"] [role="tab"] { padding-left: 0.9rem !important; padding-right: 0.9rem !important; font-size: 0.92rem; }
     }
 
     .floating-widget-container {
@@ -256,7 +260,7 @@
         <div class="shadow-sm border-0 mb-4 p-4" style="background: #fdfbf7; border-right: 5px solid #d4af37 !important; border-radius: 14px;">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                 <div>
-                    <h4 class="fw-bold mb-1" style="color: #a67c52;"><i class="bi bi-search me-2" aria-hidden="true"></i>תוצאות חיפוש עבור: "{{ query|default:request.GET.q }}"</h4>
+                    <h2 class="h4 fw-bold mb-1" style="color: #a67c52;"><i class="bi bi-search me-2" aria-hidden="true"></i>תוצאות חיפוש עבור: "{{ query|default:request.GET.q }}"</h2>
                     <p class="mb-0 text-muted small">בחר לשונית למעבר מיידי בין מאמרים, ספרים ושו״ת התואמים לשאילתה.</p>
                 </div>
                 <a href="{% url 'articles:list' %}" class="btn btn-outline-dark rounded-pill px-4">חזור לדף הבית</a>
@@ -302,7 +306,7 @@
         {% if active_search_tab == 'books' %}
         <div id="search-panel-books" role="tabpanel" aria-labelledby="search-tab-books">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0" style="color: #1a252f;">ספרים וקונטרסים תואמים ({{ search_books|length }})</h5>
+                <h3 class="h5 fw-bold mb-0" style="color: #1a252f;">ספרים וקונטרסים תואמים ({{ search_books|length }})</h3>
                 <a href="{% url 'articles:books' %}?q={{ query|urlencode }}" class="small fw-bold text-decoration-none" style="color: #a67c52;">
                     צפייה בקטלוג הספרים המלא <i class="bi bi-arrow-left-short" aria-hidden="true"></i>
                 </a>
@@ -337,7 +341,7 @@
                 {% empty %}
                 <div class="col-12 text-center py-5">
                     <i class="bi bi-book" style="font-size: 4rem; color: #d1c8bc;" aria-hidden="true"></i>
-                    <h3 class="mt-3 text-muted">לא נמצאו ספרים התואמים לחיפוש.</h3>
+                    <p class="h3 mt-3 text-muted">לא נמצאו ספרים התואמים לחיפוש.</p>
                 </div>
                 {% endfor %}
             </div>
@@ -346,7 +350,7 @@
         {% elif active_search_tab == 'qa' %}
         <div id="search-panel-qa" role="tabpanel" aria-labelledby="search-tab-qa">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0" style="color: #1a252f;">שאלות ותשובות תואמות — ממוין לפי נושא ({{ search_qas|length }})</h5>
+                <h3 class="h5 fw-bold mb-0" style="color: #1a252f;">שאלות ותשובות תואמות — ממוין לפי נושא ({{ search_qas|length }})</h3>
                 <a href="{% url 'articles:qa' %}?q={{ query|urlencode }}" class="small fw-bold text-decoration-none" style="color: #a67c52;">
                     פתיחה במדור השו״ת המלא <i class="bi bi-arrow-left-short" aria-hidden="true"></i>
                 </a>
@@ -374,7 +378,7 @@
                 {% empty %}
                 <div class="text-center py-5">
                     <i class="bi bi-chat-left-dots" style="font-size: 4rem; color: #d1c8bc;" aria-hidden="true"></i>
-                    <h3 class="mt-3 text-muted">לא נמצאו שאלות ותשובות התואמות לחיפוש.</h3>
+                    <p class="h3 mt-3 text-muted">לא נמצאו שאלות ותשובות התואמות לחיפוש.</p>
                 </div>
                 {% endfor %}
             </div>
@@ -389,14 +393,14 @@
                         <div class="text-muted small mb-2 d-flex justify-content-between">
                             {% if article.display_hebrew_date %}<span><i class="bi bi-calendar3 ms-1" aria-hidden="true"></i>פורסם: <time {% if article.created_at %}datetime="{{ article.created_at|date:'Y-m-d' }}"{% endif %}>{{ article.display_hebrew_date }}</time></span>{% endif %}
                         </div>
-                        <h4 class="fw-bold mb-3" style="color: #1a252f;">
+                        <h3 class="h4 fw-bold mb-3" style="color: #1a252f;">
                             <a href="{% url 'articles:detail' article.slug %}" class="text-decoration-none text-dark">
                                 {{ article.title|striptags }}
                                 {% if article.is_new %}
                                     <span class="ms-1" style="color: #dc3545; font-size: 0.8em; font-weight: 800; display: inline-block; animation: pulse 1.5s infinite;">(חדש)</span>
                                 {% endif %}
                             </a>
-                        </h4>
+                        </h3>
                         <p class="text-muted flex-grow-1">{{ article.short_excerpt }}</p>
                         <div class="mt-3">
                             <a href="{% url 'articles:detail' article.slug %}" class="btn-gold-outline d-inline-block text-center w-100">קרא מאמר מלא</a>
@@ -406,7 +410,7 @@
                 {% empty %}
                 <div class="col-12 text-center py-5">
                     <i class="bi bi-journal-x" style="font-size: 4rem; color: #d1c8bc;" aria-hidden="true"></i>
-                    <h3 class="mt-3 text-muted">לא נמצאו מאמרים התואמים לחיפוש.</h3>
+                    <p class="h3 mt-3 text-muted">לא נמצאו מאמרים התואמים לחיפוש.</p>
                 </div>
                 {% endfor %}
             </div>
@@ -431,7 +435,7 @@
                 
                 <div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 class="section-title mb-0">מאמרים נבחרים לאחרונה</h3>
+                        <h2 class="section-title h3 mb-0">מאמרים נבחרים לאחרונה</h2>
                         <a href="{% url 'articles:recently_added' %}" class="text-muted text-decoration-none small fw-bold">לכל המאמרים <i class="bi bi-chevron-left"></i></a>
                     </div>
                     
@@ -442,14 +446,14 @@
                                 <div class="text-muted small mb-2 d-flex justify-content-between">
                                     {% if article.display_hebrew_date %}<span><i class="bi bi-calendar3 ms-1" aria-hidden="true"></i>פורסם: <time {% if article.created_at %}datetime="{{ article.created_at|date:'Y-m-d' }}"{% endif %}>{{ article.display_hebrew_date }}</time></span>{% endif %}
                                 </div>
-                                <h4 class="fw-bold mb-3" style="color: #1a252f;">
+                                <h3 class="h4 fw-bold mb-3" style="color: #1a252f;">
                                     <a href="{% url 'articles:detail' article.slug %}" class="text-decoration-none text-dark">
                                         {{ article.title|striptags }}
                                         {% if article.is_new %}
                                             <span class="ms-1" style="color: #dc3545; font-size: 0.8em; font-weight: 800; display: inline-block; animation: pulse 1.5s infinite;">(חדש)</span>
                                         {% endif %}
                                     </a>
-                                </h4>
+                                </h3>
                                 <p class="text-muted flex-grow-1">{{ article.short_excerpt }}</p>
                                 <div class="mt-3">
                                     <a href="{% url 'articles:detail' article.slug %}" class="btn-gold-outline d-inline-block text-center w-100">קרא מאמר מלא</a>
@@ -464,7 +468,7 @@
 
                 <div class="mt-4 pt-2">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 class="section-title mb-0">ספריית קריאה דיגיטלית</h3>
+                        <h2 class="section-title h3 mb-0">ספריית קריאה דיגיטלית</h2>
                         <a href="{% url 'articles:books' %}" class="text-muted text-decoration-none small fw-bold">לכל הספרים <i class="bi bi-chevron-left"></i></a>
                     </div>
                     
@@ -480,12 +484,12 @@
                                     </div>
                                 {% endif %}
                                 <div class="p-3 d-flex flex-column flex-grow-1">
-                                    <h5 class="fw-bold mb-1">
+                                    <h3 class="h5 fw-bold mb-1">
                                         {{ book.title|striptags }}
                                         {% if book.is_new %}
                                             <span class="ms-1" style="color: #dc3545; font-size: 0.8em; font-weight: 800; display: inline-block; animation: pulse 1.5s infinite;">(חדש)</span>
                                         {% endif %}
-                                    </h5>
+                                    </h3>
                                     <span class="text-muted small mb-3">{{ book.author }}</span>
                                     <a href="{% url 'articles:book_detail' book.pk %}" class="btn btn-light border mt-auto w-100 rounded-pill fw-bold text-secondary">פתח ספר</a>
                                 </div>
@@ -499,7 +503,7 @@
 
                 <div class="mt-4 pt-2">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 class="section-title mb-0">ספרים לרכישה עד הבית</h3>
+                        <h2 class="section-title h3 mb-0">ספרים לרכישה עד הבית</h2>
                         <a href="{% url 'articles:books' %}?sale=1" class="text-muted text-decoration-none small fw-bold">לחנות המלאה <i class="bi bi-chevron-left"></i></a>
                     </div>
                     
@@ -515,13 +519,13 @@
                                     </div>
                                 {% endif %}
                                 <div class="p-3 d-flex flex-column flex-grow-1">
-                                    <h5 class="fw-bold mb-1">
+                                    <h3 class="h5 fw-bold mb-1">
                                         {{ book.title|striptags }}
                                         {% if book.is_new %}
                                             <span class="ms-1" style="color: #dc3545; font-size: 0.8em; font-weight: 800; display: inline-block; animation: pulse 1.5s infinite;">(חדש)</span>
                                         {% endif %}
-                                    </h5>
-                                    <h4 class="fw-bold my-2" style="color: #a67c52;">₪{{ book.price }}</h4>
+                                    </h3>
+                                    <p class="h4 fw-bold my-2" style="color: #a67c52;">₪{{ book.price }}</p>
                                     <div class="d-grid gap-2 mt-auto">
                                         <a href="{% url 'articles:book_detail' book.pk %}" class="btn btn-light border rounded-pill fw-bold text-secondary text-sm">לפרטים</a>
                                         {% if book.stock > 0 %}
@@ -545,7 +549,7 @@
                     <div class="qa-mini-sidebar shadow-sm d-flex flex-column justify-content-between">
                         <div class="qa-mini-icon"><i class="bi bi-chat-quote-fill"></i></div>
                         <div>
-                            <h4 class="fw-bold mb-1 mt-1" style="color: #2c3e50; font-size: 1.3rem;">שאלות ותשובות</h4>
+                            <h2 class="fw-bold mb-1 mt-1" style="color: #2c3e50; font-size: 1.3rem;">שאלות ותשובות</h2>
                             <p class="text-muted mb-3" style="font-size: 0.92rem;">מדור הלכה ובירורים מרכזי.</p>
                             
                             {% if latest_qa %}
@@ -581,7 +585,7 @@
                         <div class="icon-circle" title="נפח"><i class="bi bi-cup-straw"></i></div>
                         <div class="icon-circle" title="משקל ומטבעות"><i class="bi bi-coin"></i></div>
                     </div>
-                    <h5 class="fw-bold mb-1" style="color: #2c3e50; font-family: 'Frank Ruhl Libre', serif; font-size: 1.2rem;">מחשבוני מידות התורה וחז"ל</h5>
+                    <h2 class="fw-bold mb-1" style="color: #2c3e50; font-family: 'Frank Ruhl Libre', serif; font-size: 1.2rem;">מחשבוני מידות התורה וחז"ל</h2>
                     <div class="mx-auto mb-2" style="width: 45px; height: 3px; background: linear-gradient(90deg, #d4af37, #a67c52); border-radius: 2px;"></div>
                     <p class="mb-3 text-muted" style="font-size: 0.86rem;">
                         כלי עזר מהיר ואלגנטי להמרת מידות אורך, נפח, ומשקל מטבעות.
@@ -602,7 +606,7 @@
                 <div class="acronym-widget-card mb-3">
                     <div class="d-flex align-items-center mb-2 pb-2" style="border-bottom: 2px solid #d4af37;">
                         <i class="bi bi-journal-text ms-2" style="font-size: 1.25rem; color: #d4af37;"></i>
-                        <h5 class="mb-0 fw-bold" style="color: #2d3748; font-size: 1.08rem;">מילון ראשי תיבות</h5>
+                        <h2 class="mb-0 fw-bold" style="color: #2d3748; font-size: 1.08rem;">מילון ראשי תיבות</h2>
                     </div>
                     
                     <p class="mb-2 text-muted" style="font-size: 0.82rem;">הקלד ראשי תיבות (כמו "רש"י") או מילה מתוך הפירוש:</p>
@@ -629,7 +633,7 @@
                     <div class="d-flex align-items-center justify-content-between mb-2 pb-2" style="border-bottom: 2px solid #d4af37;">
                         <div class="d-flex align-items-center">
                             <i class="bi bi-translate ms-2" style="font-size: 1.25rem; color: #d4af37;"></i>
-                            <h5 class="mb-0 fw-bold" style="color: #2d3748; font-size: 1.08rem;">מתרגם ארמי ⇄ עברי</h5>
+                            <h2 class="mb-0 fw-bold" style="color: #2d3748; font-size: 1.08rem;">מתרגם ארמי ⇄ עברי</h2>
                         </div>
                         <span class="badge" style="background: #1e293b; color: #f7e199; font-size: 0.72rem;">בבלי • ירושלמי • זוהר</span>
                     </div>
@@ -669,9 +673,9 @@
                         
                         {% if jewish_cal %}
                         <div class="bg-white bg-opacity-10 rounded-4 p-3 mb-3 text-center border border-light border-opacity-25 shadow-sm">
-                            <h3 class="fw-bold text-white mb-1" style="font-family: 'Frank Ruhl Libre', serif; font-size: 1.5rem;">
+                            <h2 class="fw-bold text-white mb-1" style="font-family: 'Frank Ruhl Libre', serif; font-size: 1.5rem;">
                                 <i class="bi bi-bookmark-star text-warning me-1"></i> {% if jewish_cal.parasha %}{{ jewish_cal.parasha }}{% else %}פרשת השבוע{% endif %}
-                            </h3>
+                            </h2>
                             
                             {% if jewish_cal.haftarah %}
                             <div class="mt-2 pt-2 border-top border-light border-opacity-25">
