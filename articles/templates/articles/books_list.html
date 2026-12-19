@@ -75,7 +75,7 @@
     <div class="col-lg-9 order-lg-2">
         
         <div class="mb-5">
-            <h3 class="fw-bold border-bottom pb-2 mb-4" style="color: #2c3e50;">ספרים לקריאה חופשית</h3>
+            <h2 class="h3 fw-bold border-bottom pb-2 mb-4" style="color: #2c3e50;">ספרים לקריאה חופשית</h2>
             <div class="row g-4">
                 {% for book in books %}
                     {% if not book.is_for_sale %}
@@ -83,12 +83,12 @@
                         <div class="card h-100 p-4 border shadow-sm d-flex flex-column justify-content-between book-card-hover content-card-bg text-center" style="border-radius: 12px;">
                             <div>
                                 <i class="bi bi-journal-text mb-3 d-block" style="font-size: 3rem; color: #3f4050;"></i>
-                                <h4 class="fw-bold mb-3" style="line-height: 1.4; color: #2c3e50;">
+                                <h3 class="h4 fw-bold mb-3" style="line-height: 1.4; color: #2c3e50;">
                                     {{ book.title|safe }}
                                     {% if book.is_new %}
                                         <div class="mt-2"><span class="badge" style="background-color: #dc3545; font-size: 0.6em; animation: pulse 1.5s infinite;">חדש</span></div>
                                     {% endif %}
-                                </h4>
+                                </h3>
                                 <p class="text-muted small">מאת: {{ book.author }}</p>
                             </div>
                             <div class="mt-3">
@@ -102,7 +102,7 @@
         </div>
 
         <div id="bookstore-section" class="mt-5 mb-5 pt-3">
-            <h3 class="fw-bold border-bottom pb-2 mb-4" style="color: #b58500;">חנות הספרים (לרכישה)</h3>
+            <h2 class="h3 fw-bold border-bottom pb-2 mb-4" style="color: #b58500;">חנות הספרים (לרכישה)</h2>
             <div class="row g-4">
                 {% for book in books %}
                     {% if book.is_for_sale %}
@@ -125,11 +125,11 @@
                             </div>
                             
                             <div class="card-body px-3 pt-4 pb-0 d-flex flex-column align-items-center">
-                                <h5 class="fw-bold m-0" style="color: #002347; font-size: 1.3rem;">{{ book.title|safe }}</h5>
+                                <h3 class="fw-bold m-0" style="color: #002347; font-size: 1.3rem;">{{ book.title|safe }}</h3>
                                 
                                 <div style="width: 40px; height: 2px; background-color: #a88132; margin: 15px 0;"></div>
                                 
-                                <h4 class="fw-bold mb-4" style="color: #a88132;">{{ book.price }} ש"ח</h4>
+                                <p class="h4 fw-bold mb-4" style="color: #a88132;">{{ book.price }} ש"ח</p>
                                 
                                 <div class="w-100 px-2 mt-auto d-flex flex-column gap-2">
                                     {% if book.stock > 0 %}
@@ -159,7 +159,7 @@
                 <button type="submit" class="btn btn-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; min-width: 40px;" aria-label="חפש"><i class="bi bi-search"></i></button>
             </form>
             
-            <h5 class="fw-bold border-bottom pb-2 mb-3" style="color: #2c3e50;">ספרים לקריאה</h5>
+            <h2 class="h5 fw-bold border-bottom pb-2 mb-3" style="color: #2c3e50;">ספרים לקריאה</h2>
             <ul class="list-unstyled mb-4">
                 {% for book in books %}
                     {% if not book.is_for_sale %}
@@ -180,7 +180,7 @@
                 {% endfor %}
             </ul>
 
-            <h5 class="fw-bold border-bottom pb-2 mb-3 mt-2" style="color: #b58500;">חנות הספרים</h5>
+            <h2 class="h5 fw-bold border-bottom pb-2 mb-3 mt-2" style="color: #b58500;">חנות הספרים</h2>
             <ul class="list-unstyled mb-0">
                 {% for book in books %}
                     {% if book.is_for_sale %}
@@ -229,7 +229,7 @@
     
     body.dark-mode .sidebar-book-link:hover { background-color: #0f172a; border-right-color: #d4af37; }
     body.dark-mode .sidebar-book-link .text-dark { color: #e2e8f0 !important; }
-    body.dark-mode .book-card-hover .text-dark, body.dark-mode .store-card-hover h5 { color: #f8fafc !important; }
+    body.dark-mode .book-card-hover .text-dark, body.dark-mode .store-card-hover h3, body.dark-mode .store-card-hover h5 { color: #f8fafc !important; }
     body.dark-mode .store-card-hover .btn-store-buy { color: #d4af37; border-color: #d4af37; }
     body.dark-mode .store-card-hover .btn-store-buy:hover { background-color: #d4af37; color: #0f172a; }
 </style>
@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', function() {
             statusBanner.innerHTML = `
                 <div class="text-center p-5 rounded-4 shadow-sm my-3" style="background-color: #fcfaf5; border: 1.5px dashed #d4af37; color: #1e293b;">
                     <i class="bi bi-journal-x fs-1 d-block mb-2" style="color: #b8860b;"></i>
-                    <h4 class="fw-bold mb-2">לא נמצאו ספרים התואמים לחיפוש "${safeQ}"</h4>
+                    <p class="h4 fw-bold mb-2">לא נמצאו ספרים התואמים לחיפוש "${safeQ}"</p>
                     <p class="text-muted mb-3">נסה לחפש מילה אחרת משם הספר או הנושא.</p>
                     <button type="button" id="clearBooksSearchBtn" class="btn rounded-pill px-4 py-2 fw-bold shadow-sm" style="background: #d4af37; color: #1e202c;">
                         הצג את כל הספרים בספרייה
