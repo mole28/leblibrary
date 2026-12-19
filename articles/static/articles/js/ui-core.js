@@ -61,17 +61,21 @@
         const toggle = document.getElementById('acc-floating-toggle');
         const menu = document.getElementById('acc-main-menu');
         if (toggle) {
-            toggle.setAttribute('tabindex', '0');
-            toggle.setAttribute('role', 'button');
-            toggle.setAttribute('aria-label', 'פתיחת תפריט נגישות');
+            if (toggle.tagName !== 'BUTTON') {
+                toggle.setAttribute('tabindex', '0');
+                toggle.setAttribute('role', 'button');
+                toggle.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleAccessibilityMenu();
+                    }
+                });
+            }
+            if (!toggle.getAttribute('aria-label')) {
+                toggle.setAttribute('aria-label', 'פתיחת תפריט נגישות');
+            }
             toggle.setAttribute('aria-controls', 'acc-main-menu');
             toggle.setAttribute('aria-expanded', 'false');
-            toggle.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleAccessibilityMenu();
-                }
-            });
         }
 
         if (menu) {
@@ -80,8 +84,6 @@
 
             const headerClickables = menu.querySelectorAll('.acc-header [onclick]');
             headerClickables.forEach(el => {
-                el.setAttribute('tabindex', '0');
-                el.setAttribute('role', 'button');
                 if (!el.getAttribute('aria-label')) {
                     const oc = el.getAttribute('onclick') || '';
                     if (oc.includes('toggleAccessibilityMenu')) {
@@ -90,12 +92,16 @@
                         el.setAttribute('aria-label', 'איפוס הגדרות נגישות');
                     }
                 }
-                el.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        el.click();
-                    }
-                });
+                if (el.tagName !== 'BUTTON') {
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute('role', 'button');
+                    el.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            el.click();
+                        }
+                    });
+                }
             });
 
             const listItems = menu.querySelectorAll('.acc-menu-list > li');
@@ -371,14 +377,24 @@
         document.addEventListener("mouseup", dragEnd);
         document.addEventListener("mousemove", drag);
 
-        dragEl.addEventListener('click', function(e) {
-            if (isClick) {
-                var aiModal = new bootstrap.Modal(document.getElementById('aiQAModal'));
-                aiModal.show();
-            } else {
-                e.preventDefault(); e.stopPropagation();
-            }
-        });
+        if (dragEl) {
+            dragEl.addEventListener('click', function(e) {
+                if (isClick) {
+                    var aiModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('aiQAModal'));
+                    aiModal.show();
+                } else {
+                    e.preventDefault(); e.stopPropagation();
+                }
+            });
+
+            dragEl.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    var aiModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('aiQAModal'));
+                    aiModal.show();
+                }
+            });
+        }
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(function() {});

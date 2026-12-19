@@ -364,22 +364,27 @@
             .article-text { font-size: 1rem; }
             .container-main { padding-left: 10px !important; padding-right: 10px !important; }
             
-            .global-ai-side-btn { width: 35px !important; height: 35px !important; top: auto; bottom: 95px; border-radius: 6px 0 0 6px; opacity: 0.92; }
-            .ai-side-icon { width: 35px !important; height: 35px !important; }
-            .ai-side-icon svg { width: 15px !important; height: 15px !important; }
-            .global-ai-side-btn:hover, .global-ai-side-btn:active, .global-ai-side-btn:focus { width: 35px !important; } 
+            .global-ai-side-btn { width: 42px !important; height: 42px !important; top: auto; bottom: 82px; left: 12px; right: auto; border-radius: 50% !important; opacity: 0.92; justify-content: center; }
+            html[dir="ltr"] .global-ai-side-btn { right: 12px; left: auto; }
+            .ai-side-icon { width: 42px !important; height: 42px !important; }
+            .ai-side-icon svg { width: 18px !important; height: 18px !important; }
+            .global-ai-side-btn:hover, .global-ai-side-btn:active, .global-ai-side-btn:focus { width: 42px !important; }
             .ai-side-text { display: none !important; }
             
-            .qa-floating-pill { left: 15px; top: auto; bottom: 170px; padding: 5px; border-radius: 50%; width: 50px; height: 50px; justify-content: center; }
+            .qa-floating-pill { left: 12px; right: auto; top: auto; bottom: 134px; padding: 4px; border-radius: 50%; width: 44px; height: 44px; justify-content: center; opacity: 0.94; }
+            html[dir="ltr"] .qa-floating-pill { right: 12px; left: auto; }
             .qa-pill-text { display: none !important; }
-            .qa-pill-icon { width: 40px; height: 40px; margin: 0; box-shadow: none; }
+            .qa-pill-icon { width: 34px; height: 34px; margin: 0; box-shadow: none; }
+            .qa-pill-icon i { font-size: 1.2rem; }
             
-            .acc-toggle-btn { width: 50px; height: 50px; top: 12%; }
-            .acc-toggle-btn i { font-size: 1.5rem !important; }
+            .acc-toggle-btn { width: 42px; height: 42px; top: 14%; opacity: 0.88; }
+            .acc-toggle-btn i { font-size: 1.35rem !important; }
             .acc-menu-container { width: 90%; max-width: 320px; }
             
-            .scroll-top-btn { bottom: 25px; left: 15px; width: 45px; height: 45px; font-size: 1.2rem; }
-            html[dir="ltr"] .scroll-top-btn { right: 15px; }
+            .scroll-top-btn { bottom: 24px; left: 12px; right: auto; width: 42px; height: 42px; font-size: 1.15rem; }
+            html[dir="ltr"] .scroll-top-btn { right: 12px; left: auto; }
+
+            .lux-acronym::after { max-width: min(260px, 82vw); white-space: normal; text-align: center; line-height: 1.4; }
             
             .footer-links { gap: 15px; flex-direction: column; text-align: center; }
             .modal-dialog { margin: 10px; width: auto; }
@@ -444,9 +449,21 @@
             text-decoration: none !important;
         }
         
-        body.dark-mode .lux-acronym:hover {
+        body.dark-mode .lux-acronym {
+            color: #f3d36b !important;
+            border-bottom-color: rgba(243, 211, 107, 0.55);
+        }
+
+        body.dark-mode .lux-acronym:hover,
+        body.dark-mode .lux-acronym.is-open {
             color: #f8fafc !important;
             text-decoration: none !important;
+        }
+
+        .lux-acronym:focus-visible {
+            outline: 2px solid #d4af37;
+            outline-offset: 2px;
+            border-radius: 4px;
         }
 
         .lux-acronym::after {
@@ -488,14 +505,18 @@
         }
 
         .lux-acronym:hover::after,
-        .lux-acronym:active::after {
+        .lux-acronym:active::after,
+        .lux-acronym:focus-visible::after,
+        .lux-acronym.is-open::after {
             opacity: 1;
             visibility: visible;
             transform: translateX(-50%) translateY(-8px);
         }
 
         .lux-acronym:hover::before,
-        .lux-acronym:active::before {
+        .lux-acronym:active::before,
+        .lux-acronym:focus-visible::before,
+        .lux-acronym.is-open::before {
             opacity: 1;
             visibility: visible;
             transform: translateX(-50%) translateY(-2px);

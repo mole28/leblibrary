@@ -1,25 +1,29 @@
 <div id="acc-main-menu" class="acc-menu-container" style="display: none;">
     <div class="acc-header">
         <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-universal-access text-primary fs-4"></i>
+            <i class="bi bi-universal-access text-primary fs-4" aria-hidden="true"></i>
             <span data-i18n="acc_title">נגישות</span>
         </div>
         <div class="d-flex align-items-center gap-3">
-            <i class="bi bi-arrow-repeat fs-5" style="cursor: pointer; color: #4e8cff;" onclick="resetA11y()" title="איפוס כל ההגדרות"></i>
-            <i class="bi bi-arrows-move" style="color: #6da361;"></i>
-            <i class="bi bi-chevron-double-down" style="cursor: pointer;" onclick="toggleAccessibilityMenu()" title="סגור תפריט"></i>
+            <button type="button" onclick="resetA11y()" title="איפוס כל ההגדרות" aria-label="איפוס כל ההגדרות" style="background: transparent; border: none; padding: 0; color: #4e8cff; cursor: pointer; display: inline-flex; align-items: center;">
+                <i class="bi bi-arrow-repeat fs-5" aria-hidden="true"></i>
+            </button>
+            <i class="bi bi-arrows-move" style="color: #6da361;" aria-hidden="true"></i>
+            <button type="button" onclick="toggleAccessibilityMenu()" title="סגור תפריט" aria-label="סגור תפריט נגישות" style="background: transparent; border: none; padding: 0; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center;">
+                <i class="bi bi-chevron-double-down" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
     <ul class="acc-menu-list">
-        <li onclick="toggleAccSubMenu('acc-info')"><span data-i18n="acc_info">מידע והגדרות</span> <i class="bi bi-chevron-down"></i></li>
-        <div id="acc-info" class="acc-submenu"><button onclick="resetA11y()"><i class="bi bi-arrow-repeat"></i> <span data-i18n="acc_reset">איפוס כל הגדרות הנגישות</span></button></div>
-        <li onclick="toggleAccSubMenu('acc-text')"><span data-i18n="acc_text_size">גודל טקסט</span> <i class="bi bi-chevron-down"></i></li>
-        <div id="acc-text" class="acc-submenu"><button onclick="changeFontSize(0.1)"><i class="bi bi-zoom-in"></i> <span data-i18n="acc_zoom_in">הגדל טקסט</span></button><button onclick="changeFontSize(-0.1)"><i class="bi bi-zoom-out"></i> <span data-i18n="acc_zoom_out">הקטן טקסט</span></button><button onclick="resetFontSize()"><span data-i18n="acc_reset_text">איפוס גודל טקסט</span></button></div>
-        <li onclick="toggleAccSubMenu('acc-colors')"><span data-i18n="acc_colors">צבעים</span> <i class="bi bi-chevron-down"></i></li>
-        <div id="acc-colors" class="acc-submenu"><button onclick="toggleA11yClass('a11y-high-contrast')" data-i18n="acc_contrast">ניגודיות גבוהה</button><button onclick="toggleA11yClass('a11y-invert-colors')" data-i18n="acc_invert">היפוך צבעים</button></div>
-        <li onclick="toggleAccSubMenu('acc-display')"><span data-i18n="acc_display">תצוגה</span> <i class="bi bi-chevron-down"></i></li>
-        <div id="acc-display" class="acc-submenu"><button onclick="toggleA11yClass('a11y-readable-font')" data-i18n="acc_font">פונט קריא (גופן בסיסי)</button></div>
-        <li onclick="toggleAccSubMenu('acc-highlight')"><span data-i18n="acc_highlight">הדגשה</span> <i class="bi bi-chevron-down"></i></li>
-        <div id="acc-highlight" class="acc-submenu"><button onclick="toggleA11yClass('a11y-highlight-links')" data-i18n="acc_hl_links">הדגשת קישורים</button><button onclick="toggleA11yClass('a11y-highlight-headers')" data-i18n="acc_hl_headers">הדגשת כותרות</button></div>
+        <li onclick="toggleAccSubMenu('acc-info')"><span data-i18n="acc_info">מידע והגדרות</span> <i class="bi bi-chevron-down" aria-hidden="true"></i></li>
+        <div id="acc-info" class="acc-submenu"><button type="button" onclick="resetA11y()"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> <span data-i18n="acc_reset">איפוס כל הגדרות הנגישות</span></button></div>
+        <li onclick="toggleAccSubMenu('acc-text')"><span data-i18n="acc_text_size">גודל טקסט</span> <i class="bi bi-chevron-down" aria-hidden="true"></i></li>
+        <div id="acc-text" class="acc-submenu"><button type="button" onclick="changeFontSize(0.1)"><i class="bi bi-zoom-in" aria-hidden="true"></i> <span data-i18n="acc_zoom_in">הגדל טקסט</span></button><button type="button" onclick="changeFontSize(-0.1)"><i class="bi bi-zoom-out" aria-hidden="true"></i> <span data-i18n="acc_zoom_out">הקטן טקסט</span></button><button type="button" onclick="resetFontSize()"><span data-i18n="acc_reset_text">איפוס גודל טקסט</span></button></div>
+        <li onclick="toggleAccSubMenu('acc-colors')"><span data-i18n="acc_colors">צבעים</span> <i class="bi bi-chevron-down" aria-hidden="true"></i></li>
+        <div id="acc-colors" class="acc-submenu"><button type="button" onclick="toggleA11yClass('a11y-high-contrast')" data-i18n="acc_contrast">ניגודיות גבוהה</button><button type="button" onclick="toggleA11yClass('a11y-invert-colors')" data-i18n="acc_invert">היפוך צבעים</button></div>
+        <li onclick="toggleAccSubMenu('acc-display')"><span data-i18n="acc_display">תצוגה</span> <i class="bi bi-chevron-down" aria-hidden="true"></i></li>
+        <div id="acc-display" class="acc-submenu"><button type="button" onclick="toggleA11yClass('a11y-readable-font')" data-i18n="acc_font">פונט קריא (גופן בסיסי)</button></div>
+        <li onclick="toggleAccSubMenu('acc-highlight')"><span data-i18n="acc_highlight">הדגשה</span> <i class="bi bi-chevron-down" aria-hidden="true"></i></li>
+        <div id="acc-highlight" class="acc-submenu"><button type="button" onclick="toggleA11yClass('a11y-highlight-links')" data-i18n="acc_hl_links">הדגשת קישורים</button><button type="button" onclick="toggleA11yClass('a11y-highlight-headers')" data-i18n="acc_hl_headers">הדגשת כותרות</button></div>
     </ul>
 </div>
