@@ -1,6 +1,6 @@
-<div id="acc-floating-toggle" class="acc-toggle-btn" onclick="toggleAccessibilityMenu()">
+<button type="button" id="acc-floating-toggle" class="acc-toggle-btn" onclick="toggleAccessibilityMenu()" aria-label="פתיחת תפריט נגישות" aria-controls="acc-main-menu" aria-expanded="false" style="border: none;">
     <i class="bi bi-universal-access-circle" aria-hidden="true"></i>
-</div>
+</button>
 
 <div id="acc-main-menu" class="acc-menu-container" style="display: none;">
     <div class="acc-header">
@@ -9,9 +9,13 @@
             <span data-i18n="acc_title">נגישות</span>
         </div>
         <div class="d-flex align-items-center gap-3">
-            <i class="bi bi-arrow-repeat fs-5" style="cursor: pointer; color: #4e8cff;" onclick="resetA11y()" title="איפוס כל ההגדרות"></i>
+            <button type="button" onclick="resetA11y()" title="איפוס כל ההגדרות" aria-label="איפוס כל ההגדרות" style="background: transparent; border: none; padding: 0; color: #4e8cff; cursor: pointer; display: inline-flex; align-items: center;">
+                <i class="bi bi-arrow-repeat fs-5" aria-hidden="true"></i>
+            </button>
             <i class="bi bi-arrows-move" style="color: #6da361;" aria-hidden="true"></i>
-            <i class="bi bi-chevron-double-down" style="cursor: pointer;" onclick="toggleAccessibilityMenu()" title="סגור תפריט"></i>
+            <button type="button" onclick="toggleAccessibilityMenu()" title="סגור תפריט" aria-label="סגור תפריט נגישות" style="background: transparent; border: none; padding: 0; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center;">
+                <i class="bi bi-chevron-double-down" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
     <ul class="acc-menu-list">
@@ -28,7 +32,7 @@
     </ul>
 </div>
 
-<button type="button" class="global-ai-side-btn" data-bs-toggle="modal" data-bs-target="#aiGlobalNavModal">
+<button type="button" class="global-ai-side-btn" data-bs-toggle="modal" data-bs-target="#aiGlobalNavModal" aria-label="עוזר AI להתמצאות באתר" title="עוזר AI להתמצאות באתר">
     <div class="ai-side-icon">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/>
@@ -45,19 +49,23 @@
     </div>
 </div>
 
-<div class="modal fade" id="aiGlobalNavModal" tabindex="-1" aria-hidden="true" dir="rtl">
+<div class="modal fade" id="aiGlobalNavModal" tabindex="-1" aria-hidden="true" aria-labelledby="aiGlobalNavModalTitle" dir="rtl">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 800px; width: 95%;">
         <div class="modal-content" style="border-radius: 16px; overflow: hidden; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.3);">
             <div class="modal-header ai-nav-header">
-                <h5 class="modal-title fw-bold">
+                <h2 id="aiGlobalNavModalTitle" class="modal-title fs-5 fw-bold">
                     <svg viewBox="0 0 24 24" width="26" height="26" fill="white" class="me-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/>
                     </svg>
                     עוזר התמצאות באתר
-                </h5>
+                </h2>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="סגור"></button>
             </div>
             <div class="modal-body p-0">
+                <div role="note" class="mx-3 mt-3 px-3 py-2 rounded-3 d-flex align-items-start gap-2" style="background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%); border: 1px solid rgba(37, 117, 252, 0.28); border-right: 4px solid #2575fc; color: #1e293b; font-size: 0.9rem; line-height: 1.5;">
+                    <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color: #2575fc;" aria-hidden="true"></i>
+                    <span><strong>הערת שקיפות (AI):</strong> כלי זה מופעל באמצעות בינה מלאכותית לצורך הכוונה מהירה במדורי האתר. מומלץ לוודא את הקישור והתוכן המבוקש בעמוד עצמו.</span>
+                </div>
                 <div class="nav-chat-box m-3" id="globalNavChatBox">
                     <div class="nav-chat-bubble nav-chat-bot">
                         <strong style="font-size: 1.15em; color: #2575fc;">עוזר הניווט הדיגיטלי:</strong><br><br>
@@ -75,16 +83,20 @@
     </div>
 </div>
 
-<div class="modal fade" id="aiQAModal" tabindex="-1" aria-hidden="true" dir="rtl">
+<div class="modal fade" id="aiQAModal" tabindex="-1" aria-hidden="true" aria-labelledby="aiQAModalTitle" dir="rtl">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 800px; width: 95%;">
         <div class="modal-content" style="border-radius: 16px; overflow: hidden; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.4);">
             <div class="modal-header ai-qa-header">
-                <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
+                <h2 id="aiQAModalTitle" class="modal-title fs-5 fw-bold d-flex align-items-center gap-2">
                     <i class="bi bi-robot fs-4" aria-hidden="true"></i> שאלות ותשובות ע"י AI לכל התכנים שבאתר
-                </h5>
+                </h2>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="סגור" style="filter: invert(1);"></button>
             </div>
             <div class="modal-body p-0">
+                <div role="note" class="mx-3 mt-3 px-3 py-2 rounded-3 d-flex align-items-start gap-2" style="background: linear-gradient(135deg, #fdfbf7 0%, #f7efe0 100%); border: 1px solid rgba(212, 175, 55, 0.55); border-right: 4px solid #b58500; color: #1e202c; font-size: 0.9rem; line-height: 1.55;">
+                    <i class="bi bi-shield-exclamation flex-shrink-0 mt-1" style="color: #9a6b00; font-size: 1.05rem;" aria-hidden="true"></i>
+                    <span><strong>הסתייגות הלכתית וטכנולוגית:</strong> התשובות מופקות אוטומטית על ידי בינה מלאכותית על בסיס תכני האתר לצורכי עיון ואיתור מקורות בלבד. ייתכנו אי-דיוקים, ו<strong>אין לסמוך על תשובות ה-AI להלכה למעשה</strong>.</span>
+                </div>
                 <div class="nav-chat-box m-3" id="globalQAChatBox">
                     <div class="nav-chat-bubble qa-chat-bot">
                         <strong style="font-size: 1.15em; color: #1e202c;">שאל את ה-AI מבוסס על התכנים שבאתר <span style="font-weight: normal; font-size: 0.85em;">(אין לסמוך על תשובות ה- AI למעשה)</span>:</strong><br><br>
@@ -102,11 +114,11 @@
     </div>
 </div>
 
-<div class="modal fade" id="luxShareModal" tabindex="-1" aria-hidden="true" dir="rtl">
+<div class="modal fade" id="luxShareModal" tabindex="-1" aria-hidden="true" aria-labelledby="luxShareModalTitle" dir="rtl">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
         <div class="modal-content lux-modal-content">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold w-100 text-center" style="color: #d4af37; font-size: 1.4rem;">שתפו את הידע</h5>
+                <h2 id="luxShareModalTitle" class="modal-title fw-bold w-100 text-center" style="color: #d4af37; font-size: 1.4rem;">שתפו את הידע</h2>
                 <button type="button" class="btn-close btn-close-white position-absolute start-0 ms-3" data-bs-dismiss="modal" aria-label="סגור"></button>
             </div>
             <div class="modal-body text-center px-4 py-4">

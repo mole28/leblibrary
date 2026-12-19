@@ -88,7 +88,7 @@
 {% block content %}
 <div class="container mb-5 pb-5">
     
-    <div class="card p-4 p-md-5 shadow-sm" style="background-color: #fdfdf9; border: 1px solid #eaeaea; border-radius: 16px;">
+    <div class="card article-index-card p-4 p-md-5 shadow-sm" style="background-color: #fdfdf9; border: 1px solid #eaeaea; border-radius: 16px;">
         <div class="row">
             
             {% for letter, articles in grouped_articles.items %}
@@ -100,11 +100,11 @@
                     <ul style="list-style-type: disc; padding-right: 25px; margin: 0;">
                         {% for article in articles %}
                         <li class="mb-3" style="color: #2c3e50;">
-                            <a href="{% url 'articles:detail' article.slug|default:article.pk %}" class="text-decoration-none article-link" style="color: #4e8cff; font-size: 1.15rem; transition: all 0.2s;">
+                            <a href="{% url 'articles:detail' article.slug|default:article.pk %}" class="text-decoration-none article-link" style="color: #1d4ed8; font-size: 1.15rem; transition: all 0.2s;">
                                 {{ article.title }}
                             </a>
                             {% if article.is_new %}
-                                <span class="ms-1" style="color: #dc3545; font-size: 0.85em; font-weight: 800; display: inline-block; animation: pulse 1.5s infinite;">(חדש)</span>
+                                <span class="ms-1" style="color: #b91c1c; font-size: 0.85em; font-weight: 800; display: inline-block; animation: pulse 1.5s infinite;">(חדש)</span>
                             {% endif %}
                         </li>
                         {% endfor %}
@@ -115,7 +115,7 @@
             
             {% empty %}
             <div class="col-12 text-center py-5">
-                <h4 class="text-muted">אין מאמרים להצגה כרגע. ברגע שתוסיף מאמרים למערכת, הם יופיעו כאן אוטומטית לפי סדר א"ב.</h4>
+                <p class="h4 text-muted mb-0">אין מאמרים להצגה כרגע. ברגע שתוסיף מאמרים למערכת, הם יופיעו כאן אוטומטית לפי סדר א"ב.</p>
             </div>
             {% endfor %}
             
@@ -149,14 +149,23 @@
 
 <style>
     .article-link:hover {
-        color: #2575fc !important;
+        color: #1e3a8a !important;
         text-decoration: underline !important;
     }
-    
-    ul {
+
+    body.dark-mode .article-link {
+        color: #93c5fd !important;
+    }
+
+    body.dark-mode .article-link:hover {
+        color: #fde68a !important;
+    }
+
+    .article-index-card ul {
         color: #2c3e50;
     }
-    ul li::marker {
+
+    .article-index-card ul li::marker {
         color: #2c3e50;
         font-size: 1.2rem;
     }

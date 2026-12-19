@@ -1,13 +1,17 @@
-<div class="modal fade" id="aiQAModal" tabindex="-1" aria-hidden="true" dir="rtl">
+<div class="modal fade" id="aiQAModal" tabindex="-1" aria-hidden="true" aria-labelledby="aiQAModalTitle" dir="rtl">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 800px; width: 95%;">
         <div class="modal-content" style="border-radius: 16px; overflow: hidden; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.4);">
             <div class="modal-header ai-qa-header">
-                <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-                    <i class="bi bi-robot fs-4"></i> שאלות ותשובות ע"י AI לכל התכנים שבאתר
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                <h2 id="aiQAModalTitle" class="modal-title fs-5 fw-bold d-flex align-items-center gap-2">
+                    <i class="bi bi-robot fs-4" aria-hidden="true"></i> שאלות ותשובות ע"י AI לכל התכנים שבאתר
+                </h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="סגור" style="filter: invert(1);"></button>
             </div>
             <div class="modal-body p-0">
+                <div role="note" class="mx-3 mt-3 px-3 py-2 rounded-3 d-flex align-items-start gap-2" style="background: linear-gradient(135deg, #fdfbf7 0%, #f7efe0 100%); border: 1px solid rgba(212, 175, 55, 0.55); border-right: 4px solid #b58500; color: #1e202c; font-size: 0.9rem; line-height: 1.55;">
+                    <i class="bi bi-shield-exclamation flex-shrink-0 mt-1" style="color: #9a6b00; font-size: 1.05rem;" aria-hidden="true"></i>
+                    <span><strong>הסתייגות הלכתית וטכנולוגית:</strong> התשובות מופקות אוטומטית על ידי בינה מלאכותית על בסיס תכני האתר לצורכי עיון ואיתור מקורות בלבד. ייתכנו אי-דיוקים, ו<strong>אין לסמוך על תשובות ה-AI להלכה למעשה</strong>.</span>
+                </div>
                 <div class="nav-chat-box m-3" id="globalQAChatBox">
                     <div class="nav-chat-bubble qa-chat-bot">
                         <strong style="font-size: 1.15em; color: #1e202c;">שאל את ה-AI מבוסס על התכנים שבאתר <span style="font-weight: normal; font-size: 0.85em;">(אין לסמוך על תשובות ה- AI למעשה)</span>:</strong><br><br>
@@ -17,8 +21,8 @@
             </div>
             <div class="modal-footer" style="padding: 15px;">
                 <div class="input-group">
-                    <input type="text" id="globalQAInput" class="form-control" placeholder="שאל שאלות בתוכן הספרים..." style="border-radius: 50px 0 0 50px; padding: 15px 25px; font-size: 1.1rem; border: 1px solid #d4af37;">
-                    <button class="btn-qa-send" type="button" onclick="sendQAMessage()" style="border-radius: 0 50px 50px 0; padding: 0 25px;"><i class="bi bi-send" style="font-size: 1.3rem;"></i></button>
+                    <input type="text" id="globalQAInput" class="form-control" placeholder="שאל שאלות בתוכן הספרים..." aria-label="שאלה ל-AI בתוכן הספרייה" style="border-radius: 50px 0 0 50px; padding: 15px 25px; font-size: 1.1rem; border: 1px solid #d4af37;">
+                    <button class="btn-qa-send" type="button" onclick="sendQAMessage()" aria-label="שלח שאלה" style="border-radius: 0 50px 50px 0; padding: 0 25px;"><i class="bi bi-send" style="font-size: 1.3rem;" aria-hidden="true"></i></button>
                 </div>
             </div>
         </div>
