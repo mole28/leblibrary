@@ -54,20 +54,20 @@ def test_book_detail_and_article_detail_demote_embedded_h1_tags():
     assert resp_ch.status_code == 200
     html_ch = resp_ch.content.decode("utf-8")
     assert _extract_main_h1_count(html_ch) == 1
-    assert '<h3 class="inner-title">כותרת מוורד 1</h3>' in html_ch
-    assert "<h3>כותרת מוורד 2</h3>" in html_ch
+    assert '<h3 class="inner-title h1">כותרת מוורד 1</h3>' in html_ch
+    assert '<h3 class="h1">כותרת מוורד 2</h3>' in html_ch
 
     resp_sum = client.get(f"/book/{book_summary_only.pk}/", secure=True)
     assert resp_sum.status_code == 200
     html_sum = resp_sum.content.decode("utf-8")
     assert _extract_main_h1_count(html_sum) == 1
-    assert "<h2>פתיחה</h2>" in html_sum
+    assert '<h2 class="h1">פתיחה</h2>' in html_sum
 
     resp_art = client.get(f"/article/{article.slug}/", secure=True)
     assert resp_art.status_code == 200
     html_art = resp_art.content.decode("utf-8")
     assert _extract_main_h1_count(html_art) == 1
-    assert "<h2>כותרת פנימית במאמר</h2>" in html_art
+    assert '<h2 class="h1">כותרת פנימית במאמר</h2>' in html_art
 
 
 def test_navbar_includes_advanced_search_and_hebrew_singular_plural_and_fuzzy_default():

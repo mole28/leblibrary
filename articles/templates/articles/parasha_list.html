@@ -88,15 +88,25 @@
 {% block content %}
 <div class="container-fluid mt-2 mb-5" style="max-width: 1200px;">
 
-    {% if current_weekly_parasha and current_weekly_parasha_slug %}
+    {% if current_weekly_parasha and current_weekly_parasha_links %}
     <div class="current-week-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 px-4 py-3 rounded-4 shadow-sm">
         <div class="d-flex align-items-center gap-2">
             <span class="current-week-badge">השבוע</span>
             <span class="fw-bold" style="font-size: 1.1rem;">פרשת השבוע הנוכחית: <span style="color: #a67c52;">{{ current_weekly_parasha }}</span></span>
         </div>
-        <a href="/parasha/{{ current_weekly_parasha_slug }}/#parasha-articles" class="btn btn-sm rounded-pill fw-bold px-4" style="background: linear-gradient(135deg, #d4af37 0%, #b5952f 100%); color: #1e202c;">
-            למאמרי {{ current_weekly_parasha }} <i class="bi bi-arrow-left-short"></i>
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            {% if current_weekly_parasha_links|length == 1 %}
+            <a href="/parasha/{{ current_weekly_parasha_links.0.slug }}/#parasha-articles" class="btn btn-sm rounded-pill fw-bold px-4" style="background: linear-gradient(135deg, #d4af37 0%, #b5952f 100%); color: #1e202c;">
+                למאמרי {{ current_weekly_parasha }} <i class="bi bi-arrow-left-short"></i>
+            </a>
+            {% else %}
+            {% for wp in current_weekly_parasha_links %}
+            <a href="/parasha/{{ wp.slug }}/#parasha-articles" class="btn btn-sm rounded-pill fw-bold px-3" style="background: linear-gradient(135deg, #d4af37 0%, #b5952f 100%); color: #1e202c;">
+                למאמרי פרשת {{ wp.name }} <i class="bi bi-arrow-left-short"></i>
+            </a>
+            {% endfor %}
+            {% endif %}
+        </div>
     </div>
     {% endif %}
     

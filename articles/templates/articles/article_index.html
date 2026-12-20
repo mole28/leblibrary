@@ -204,6 +204,14 @@
         border-color: #d4af37;
     }
 
+    @media (max-width: 768px) {
+        .index-letter-pill {
+            min-width: 44px;
+            height: 44px;
+            font-size: 1rem;
+        }
+    }
+
     body.dark-mode .index-toolbar-card {
         background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%) !important;
         border-color: rgba(212, 175, 55, 0.35) !important;
@@ -263,8 +271,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const groups = Array.from(document.querySelectorAll('.index-letter-group'));
     if (!searchInput || groups.length === 0) return;
 
+    const finalLettersMap = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+
     function normalizeHe(str) {
-        return String(str || '').replace(/[֑-ׇ"״'׳]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+        return String(str || '')
+            .replace(/[\u0591-\u05C7"״'׳]/g, '')
+            .replace(/[ךםןףץ]/g, ch => finalLettersMap[ch] || ch)
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
     }
 
     function filterIndex() {

@@ -180,12 +180,81 @@ for _alias, _canon in _PARASHA_ALIASES.items():
 
 _SECTION_FN_ID_RE = re.compile(r'\bid=(["\'])((?:fn-(?:note|ref)-|footnote-(?:ref-)?)[^"\']+)\1')
 _SECTION_FN_HREF_RE = re.compile(r'\bhref=(["\'])#((?:fn-(?:note|ref)-|footnote-(?:ref-)?)[^"\']+)\1')
-_EMBEDDED_H1_RE = re.compile(r'<(/?)h1\b([^>]*)>', re.IGNORECASE)
+_EMBEDDED_HEADING_RE = re.compile(r'<(/?)h([1-6])\b([^>]*)>', re.IGNORECASE)
+_CLASS_ATTR_RE = re.compile(r'(\bclass\s*=\s*)(["\'])(.*?)\2', re.IGNORECASE | re.DOTALL)
+_SIZE_CLASS_RE = re.compile(r'\b(?:h[1-6]|fs-[1-6]|display-[1-6])\b')
 
-def _demote_embedded_h1(html_content, target_tag='h2'):
+def _append_heading_size_class(attrs, orig_level):
+    size_cls = f'h{orig_level}'
+    m = _CLASS_ATTR_RE.search(attrs)
+    if m:
+        existing = m.group(3)
+        if _SIZE_CLASS_RE.search(existing):
+            return attrs
+        updated = f'{existing.strip()} {size_cls}'.strip()
+        return attrs[:m.start()] + f'{m.group(1)}{m.group(2)}{updated}{m.group(2)}' + attrs[m.end():]
+    return f' class="{size_cls}"{attrs}'
+
+def _normalize_embedded_headings(html_content, min_level=2):
     if not html_content:
         return html_content
-    return _EMBEDDED_H1_RE.sub(lambda m: f'<{m.group(1)}{target_tag}{m.group(2)}>', str(html_content))
+    text = str(html_content)
+    tokens = list(_EMBEDDED_HEADING_RE.finditer(text))
+    if not tokens:
+        return html_content
+
+    open_levels = [int(m.group(2)) for m in tokens if not m.group(1)]
+    if not open_levels:
+        return html_content
+
+    unique_levels = sorted(set(open_levels))
+    level_map = {
+        lvl: min(6, min_level + idx)
+        for idx, lvl in enumerate(unique_levels)
+    }
+
+    planned_opens = []
+    prev_level = min_level - 1
+    for orig in open_levels:
+        target = level_map[orig]
+        if target > prev_level + 1:
+            target = prev_level + 1
+        planned_opens.append((orig, target))
+        prev_level = target
+
+    if all(orig == target for orig, target in planned_opens):
+        return html_content
+
+    out = []
+    last_pos = 0
+    open_idx = 0
+    stack = []
+
+    for m in tokens:
+        out.append(text[last_pos:m.start()])
+        is_close = bool(m.group(1))
+        lvl = int(m.group(2))
+        attrs = m.group(3)
+
+        if not is_close:
+            orig, target = planned_opens[open_idx]
+            open_idx += 1
+            stack.append((orig, target))
+            new_attrs = _append_heading_size_class(attrs, orig) if target != orig else attrs
+            out.append(f'<h{target}{new_attrs}>')
+        else:
+            target = None
+            for i in range(len(stack) - 1, -1, -1):
+                if stack[i][0] == lvl:
+                    target = stack.pop(i)[1]
+                    break
+            if target is None:
+                target = level_map.get(lvl, min(6, max(min_level, lvl)))
+            out.append(f'</h{target}>')
+        last_pos = m.end()
+
+    out.append(text[last_pos:])
+    return ''.join(out)
 
 def _extract_weekly_parashot(parasha_label):
     raw = re.sub(r'^פרשת\s+', '', str(parasha_label or '').strip()).strip()
@@ -545,7 +614,7 @@ def article_detail(request, slug):
 
         return render(request, 'articles/article_detail.html', {
             'article': article,
-            'rendered_content': _demote_embedded_h1(normalize_article_footnotes_html(article.content or ''), 'h2'),
+            'rendered_content': _normalize_embedded_headings(normalize_article_footnotes_html(article.content or ''), min_level=2),
             'article_excerpt': _build_clean_excerpt(article.content, max_words=30),
             'article_parashot': _extract_article_parashot(article.parasha),
             'learning': learning_ctx,
@@ -962,6 +1031,10 @@ def parasha_list(request, parasha_name=None):
     current_weekly_parasha = (jewish_cal.get('parasha') or '').strip() if isinstance(jewish_cal, dict) else ''
     current_weekly_parashot = _extract_weekly_parashot(current_weekly_parasha)
     current_weekly_parasha_slug = _parasha_to_slug(current_weekly_parashot[0]) if current_weekly_parashot else ''
+    current_weekly_parasha_links = [
+        {'name': p_name, 'slug': _parasha_to_slug(p_name)}
+        for p_name in current_weekly_parashot
+    ]
 
     return render(request, 'articles/parasha_list.html', {
         'current_page': 'parasha',
@@ -972,6 +1045,7 @@ def parasha_list(request, parasha_name=None):
         'current_weekly_parasha': current_weekly_parasha,
         'current_weekly_parashot': current_weekly_parashot,
         'current_weekly_parasha_slug': current_weekly_parasha_slug,
+        'current_weekly_parasha_links': current_weekly_parasha_links,
     })
 
 def book_detail(request, pk):
@@ -986,15 +1060,15 @@ def book_detail(request, pk):
             raw_sec_html = sanitize_unsafe_links_html(getattr(sec, 'content', '') or '')
             if raw_sec_html:
                 norm_html = normalize_article_footnotes_html(raw_sec_html)
-                sec.rendered_content = _demote_embedded_h1(_scope_section_footnotes(norm_html, sec.pk), 'h3')
+                sec.rendered_content = _normalize_embedded_headings(_scope_section_footnotes(norm_html, sec.pk), min_level=3)
             else:
                 sec.rendered_content = ''
         chapter.rendered_sections = chapter_sections
 
     safe_book_summary = sanitize_unsafe_links_html(book.summary or '')
-    rendered_book_summary = _demote_embedded_h1(
+    rendered_book_summary = _normalize_embedded_headings(
         normalize_article_footnotes_html(safe_book_summary) if (safe_book_summary and not book_chapters) else safe_book_summary,
-        'h2'
+        min_level=3 if book_chapters else 2
     )
     book_excerpt = _build_clean_excerpt(book.summary or book.title or '', max_words=35)
 
