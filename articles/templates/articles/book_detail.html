@@ -93,7 +93,7 @@
 
 <style>
     html { scroll-behavior: smooth; }
-    .book-reading-mode { font-family: 'Frank Ruhl Libre', serif; font-size: 1.3rem; line-height: 2; color: #2c3e50; }
+    .book-reading-mode { font-family: 'Frank Ruhl Libre', 'Frank Ruhl Libre Fallback', serif; font-size: 1.3rem; line-height: 2; color: #2c3e50; }
     .chapter-section:nth-child(n+3) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
     @media print {
         .chapter-section, .chapter-section:nth-child(n+3) { content-visibility: visible !important; contain-intrinsic-size: none !important; }
@@ -481,7 +481,7 @@
             </div>
 
             <header class="text-center mb-5 mt-2">
-                <h1 class="display-4 fw-bold text-dark" style="font-family: 'Frank Ruhl Libre', serif;">{{ book.title|safe }}</h1>
+                <h1 class="display-4 fw-bold text-dark" style="font-family: 'Frank Ruhl Libre', 'Frank Ruhl Libre Fallback', serif;">{{ book.title|safe }}</h1>
                 <p class="text-muted fs-5">מאת: {{ book.author|default:'משה לייבוביץ' }}</p>
                 <hr class="w-25 mx-auto opacity-75">
             </header>
