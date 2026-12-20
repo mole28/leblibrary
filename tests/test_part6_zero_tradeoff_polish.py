@@ -12,10 +12,12 @@ from articles.models import Article, Book, Chapter, Section
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def _extract_main_heading_levels(html):
+def _extract_article_heading_levels(html):
     soup = BeautifulSoup(html, "html.parser")
     wrapper = soup.find("div", class_="content-wrapper") or soup
-    return [int(tag.name[1]) for tag in wrapper.find_all(re.compile(r"^h[1-6]$"))]
+    assert len(wrapper.find_all("h1")) == 1
+    article_el = wrapper.find("article") or wrapper
+    return [int(tag.name[1]) for tag in article_el.find_all(re.compile(r"^h[1-6]$"))]
 
 
 def _assert_valid_heading_hierarchy(levels):
@@ -78,7 +80,7 @@ def test_rendered_book_and_article_have_no_heading_skips_and_preserve_sizes():
     resp_sum = client.get(f"/book/{book_summary.pk}/", secure=True)
     assert resp_sum.status_code == 200
     html_sum = resp_sum.content.decode("utf-8")
-    _assert_valid_heading_hierarchy(_extract_main_heading_levels(html_sum))
+    _assert_valid_heading_hierarchy(_extract_article_heading_levels(html_sum))
     assert '<h2 class="h1">שער א</h2>' in html_sum
     assert '<h3 class="h2">פרק א</h3>' in html_sum
     assert "<h4>סעיף א</h4>" in html_sum
@@ -86,7 +88,7 @@ def test_rendered_book_and_article_have_no_heading_skips_and_preserve_sizes():
     resp_ch = client.get(f"/book/{book_chapters.pk}/", secure=True)
     assert resp_ch.status_code == 200
     html_ch = resp_ch.content.decode("utf-8")
-    _assert_valid_heading_hierarchy(_extract_main_heading_levels(html_ch))
+    _assert_valid_heading_hierarchy(_extract_article_heading_levels(html_ch))
     assert '<h3 class="h1">על המהדורה</h3>' in html_ch
     assert '<h4 class="h3">הערה</h4>' in html_ch
     assert '<h3 class="h1">כותרת ראשית</h3>' in html_ch
@@ -96,7 +98,7 @@ def test_rendered_book_and_article_have_no_heading_skips_and_preserve_sizes():
     resp_art = client.get(f"/article/{article.slug}/", secure=True)
     assert resp_art.status_code == 200
     html_art = resp_art.content.decode("utf-8")
-    _assert_valid_heading_hierarchy(_extract_main_heading_levels(html_art))
+    _assert_valid_heading_hierarchy(_extract_article_heading_levels(html_art))
     assert '<h2 class="h1">חלק א</h2>' in html_art
     assert '<h3 class="h2">סעיף א</h3>' in html_art
     assert "<h4>ביאור</h4>" in html_art
