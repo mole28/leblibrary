@@ -46,6 +46,7 @@ jobs:
 
       - name: Run offline QA and audit verification
         run: |
+          python manage.py migrate --noinput
           python tests/test_regression.py --offline
           python tests/audit/migrations.py
           python tests/audit/security.py --offline

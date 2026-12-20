@@ -180,7 +180,11 @@ def run_checks(offline=False):
         locs = [el.text for el in root.iter() if el.tag.endswith("loc") and el.text]
         parasha_locs = [u for u in locs if "/parasha/" in u and not u.endswith("/parasha/")]
         qa_locs = [u for u in locs if re.search(r"/qa/\d+/$", u)]
-        ok = (len(locs) > 20 and len(parasha_locs) > 0 and len(qa_locs) > 0)
+        from articles.models import Article
+        if Article.objects.exists():
+            ok = (len(locs) > 20 and len(parasha_locs) > 0 and len(qa_locs) > 0)
+        else:
+            ok = (len(locs) > 0)
         return ok, f"total_urls={len(locs)}, parasha_urls={len(parasha_locs)}, qa_urls={len(qa_locs)}"
 
     ok, det = chk_seo_05_sitemap_local()
@@ -204,7 +208,9 @@ def run_checks(offline=False):
         og_title_cnt = len(re.findall(r'property="og:title"', qa_body))
         bd_html = read_rel("articles/templates/articles/book_detail.html")
         b84_safe = "secBlock && targetEl && secBlock.contains(targetEl)" in bd_html
-        ok = (self_ok and cross_ok and alias_ok and r_alias.status_code == 301 and r_bad.status_code == 404 and og_title_cnt == 1 and b84_safe)
+        from articles.models import Article
+        qa_og_ok = (og_title_cnt == 1) if (r_qa.status_code == 200 or Article.objects.exists()) else (r_qa.status_code == 404)
+        ok = (self_ok and cross_ok and alias_ok and r_alias.status_code == 301 and r_bad.status_code == 404 and qa_og_ok and b84_safe)
         return ok, f"self={self_ok}, cross={cross_ok}, alias301={r_alias.status_code}, bad404={r_bad.status_code}, qa_og_title_cnt={og_title_cnt}, b84_safe={b84_safe}"
 
     ok, det = chk_seo_06_edge_cases_local()

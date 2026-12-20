@@ -60,3 +60,10 @@ def test_hero_banner_webp_and_font_fallback_reduce_lcp_and_cls():
         tpl_src = (BASE_DIR / rel_path).read_text(encoding="utf-8")
         assert "images/banner.webp" in tpl_src
         assert "url('{% static \"images/banner.png\" %}')" not in tpl_src
+
+
+def test_ci_workflow_runs_migrate_before_offline_audits():
+    ci_text = (BASE_DIR / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    mig_pos = ci_text.index("python manage.py migrate --noinput")
+    audit_pos = ci_text.index("python tests/audit/migrations.py")
+    assert mig_pos < audit_pos
