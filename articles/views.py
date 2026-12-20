@@ -181,6 +181,7 @@ for _alias, _canon in _PARASHA_ALIASES.items():
 _SECTION_FN_ID_RE = re.compile(r'\bid=(["\'])((?:fn-(?:note|ref)-|footnote-(?:ref-)?)[^"\']+)\1')
 _SECTION_FN_HREF_RE = re.compile(r'\bhref=(["\'])#((?:fn-(?:note|ref)-|footnote-(?:ref-)?)[^"\']+)\1')
 _EMBEDDED_HEADING_RE = re.compile(r'<(/?)h([1-6])\b([^>]*)>', re.IGNORECASE)
+_EMPTY_HEADING_RE = re.compile(r'<h([1-6])\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*/?>|</?(?:span|strong|b|em|i|u|font)[^>]*>)*</h\1>', re.IGNORECASE)
 _CLASS_ATTR_RE = re.compile(r'(\bclass\s*=\s*)(["\'])(.*?)\2', re.IGNORECASE | re.DOTALL)
 _SIZE_CLASS_RE = re.compile(r'\b(?:h[1-6]|fs-[1-6]|display-[1-6])\b')
 
@@ -198,10 +199,10 @@ def _append_heading_size_class(attrs, orig_level):
 def _normalize_embedded_headings(html_content, min_level=2):
     if not html_content:
         return html_content
-    text = str(html_content)
+    text = _EMPTY_HEADING_RE.sub('', str(html_content))
     tokens = list(_EMBEDDED_HEADING_RE.finditer(text))
     if not tokens:
-        return html_content
+        return text
 
     open_levels = [int(m.group(2)) for m in tokens if not m.group(1)]
     if not open_levels:
@@ -223,7 +224,7 @@ def _normalize_embedded_headings(html_content, min_level=2):
         prev_level = target
 
     if all(orig == target for orig, target in planned_opens):
-        return html_content
+        return text
 
     out = []
     last_pos = 0

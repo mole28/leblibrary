@@ -35,6 +35,7 @@ jobs:
       - name: Django system & migration checks
         run: |
           python manage.py check
+          python manage.py check --deploy
           python manage.py makemigrations --check --dry-run
 
       - name: Collect static files
@@ -43,5 +44,10 @@ jobs:
       - name: Run pytest suite
         run: pytest -v -W error::django.utils.deprecation.RemovedInDjango51Warning
 
-      - name: Run offline QA verification
-        run: python tests/test_regression.py --offline
+      - name: Run offline QA and audit verification
+        run: |
+          python tests/test_regression.py --offline
+          python tests/audit/migrations.py
+          python tests/audit/security.py --offline
+          python tests/audit/performance.py --offline
+          python tests/audit/seo_accessibility.py --offline
