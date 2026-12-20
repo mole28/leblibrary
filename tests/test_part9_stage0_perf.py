@@ -31,6 +31,32 @@ def test_book_detail_loads_styles_in_extra_head_and_scopes_content_visibility():
     assert 'fetchpriority="high"' in src
     assert 'decoding="async"' in src
     assert 'src="{{ book.cover_image.url }}" alt="{{ book.title|striptags }}" loading="lazy"' not in src
+    assert "Frank Ruhl Libre Fallback" in src
     assert 'id="chapter-{{ chapter.id }}"' in src
     assert "#chapter-625" in src
     assert "<!--" not in src
+
+
+def test_hero_banner_webp_and_font_fallback_reduce_lcp_and_cls():
+    banner_png = BASE_DIR / "articles/static/images/banner.png"
+    banner_webp = BASE_DIR / "articles/static/images/banner.webp"
+    assert banner_png.is_file()
+    assert banner_webp.is_file()
+    assert banner_webp.stat().st_size < banner_png.stat().st_size
+
+    base_src = (BASE_DIR / "articles/templates/articles/base.html").read_text(encoding="utf-8")
+    assert "rel=\"preload\" as=\"image\" href=\"{% static 'images/banner.webp' %}\"" in base_src
+    assert 'fetchpriority="high"' in base_src
+    assert "scrollbar-gutter: stable;" in base_src
+    assert "font-family: 'Frank Ruhl Libre Fallback';" in base_src
+    assert "size-adjust:" in base_src
+
+    for rel_path in (
+        "articles/templates/articles/base.html",
+        "articles/templates/articles/advanced_search.html",
+        "articles/templates/articles/aramaic_translator.html",
+        "articles/templates/articles/contact.html",
+    ):
+        tpl_src = (BASE_DIR / rel_path).read_text(encoding="utf-8")
+        assert "images/banner.webp" in tpl_src
+        assert "url('{% static \"images/banner.png\" %}')" not in tpl_src
