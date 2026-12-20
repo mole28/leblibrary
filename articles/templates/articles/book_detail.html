@@ -236,7 +236,7 @@
                 <div class="row g-0">
                     {% if book.cover_image %}
                     <div class="col-md-4 d-flex align-items-center justify-content-center p-4 book-cover-bg">
-                        <img src="{{ book.cover_image.url }}" alt="{{ book.title|striptags }}" loading="lazy" class="img-fluid rounded shadow" style="max-height: 320px; object-fit: contain;">
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title|striptags }}" fetchpriority="high" decoding="async" width="240" height="320" class="img-fluid rounded shadow" style="max-height: 320px; width: auto; height: auto; object-fit: contain;">
                     </div>
                     {% endif %}
                     
@@ -369,6 +369,10 @@
 <style>
     html { scroll-behavior: smooth; }
     .book-reading-mode { font-family: 'Frank Ruhl Libre', serif; font-size: 1.3rem; line-height: 2; color: #2c3e50; }
+    .chapter-section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+    @media print {
+        .chapter-section { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+    }
     .book-cover-bg { background-color: rgba(0,0,0,0.02); border-left: 1px solid rgba(0,0,0,0.05); }
     .summary-bg { background-color: #fafbfc; }
     .buy-box-bg { background: rgba(212, 175, 55, 0.08); border: 1px dashed rgba(212, 175, 55, 0.4); }

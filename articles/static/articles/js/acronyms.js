@@ -1,4 +1,4 @@
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
         const acronymDict = {
             'אע"פ': 'אף על פי',
             'קמ"ל': 'קא משמע לן',
@@ -78,7 +78,6 @@
             'ר"ע': 'רבי עקיבא',
             'ר"מ': 'רבי מאיר',
             'ר"ל': 'ריש לקיש',
-            // --- הרחבת מילון ראשי תיבות תורני ---
             'פרש"י': 'פירוש רש"י',
             'רא"ש': 'רבינו אשר',
             'רי"ף': 'רבי יצחק אלפסי',
@@ -397,8 +396,45 @@
             }
         }
 
-        const contentAreas = document.querySelectorAll('.article-content');
-        contentAreas.forEach(area => walkTextNodes(area));
+        const scheduleIdle = typeof window.requestIdleCallback === 'function'
+            ? function(cb) { window.requestIdleCallback(cb, { timeout: 1500 }); }
+            : function(cb) { setTimeout(cb, 60); };
+
+        const processedNodes = new WeakSet();
+        function scanNodeOnce(el) {
+            if (!el || processedNodes.has(el)) return;
+            processedNodes.add(el);
+            scheduleIdle(function() {
+                walkTextNodes(el);
+            });
+        }
+
+        const chapterSections = document.querySelectorAll('.chapter-section');
+        if (chapterSections.length > 0 && typeof window.IntersectionObserver === 'function') {
+            const observer = new IntersectionObserver(function(entries, obs) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        obs.unobserve(entry.target);
+                        scanNodeOnce(entry.target);
+                    }
+                });
+            }, { rootMargin: '400px 0px' });
+
+            chapterSections.forEach(function(sec) {
+                observer.observe(sec);
+            });
+
+            document.querySelectorAll('.article-content').forEach(function(area) {
+                if (!area.closest('.chapter-section') && !area.querySelector('.chapter-section')) {
+                    scanNodeOnce(area);
+                }
+            });
+        } else {
+            const contentAreas = document.querySelectorAll('.article-content');
+            contentAreas.forEach(function(area) {
+                scanNodeOnce(area);
+            });
+        }
 
         function closeAllAcronyms(exceptEl) {
             document.querySelectorAll('.lux-acronym.is-open').forEach(el => {
