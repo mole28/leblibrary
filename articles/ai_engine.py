@@ -1,4 +1,5 @@
 import json
+import urllib.error
 import urllib.parse
 import urllib.request
 import re
@@ -17,6 +18,49 @@ from .models import Article, Chapter, Section, TorahText, QA, Acronym
 from .vector_store import search_similar_articles
 from .clusters_engine import ClusterEngine
 logger = logging.getLogger(__name__)
+
+_GEMINI_CONFIG_HTTP_CODES = frozenset({400, 401, 403, 404})
+_GEMINI_TRANSIENT_HTTP_CODES = frozenset({408, 429, 500, 502, 503, 504})
+
+
+def _classify_gemini_http_error(code):
+    if code in _GEMINI_CONFIG_HTTP_CODES:
+        return "config"
+    if code in _GEMINI_TRANSIENT_HTTP_CODES:
+        return "transient"
+    return "http"
+
+
+def _log_gemini_failure(channel, model_name, exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        category = _classify_gemini_http_error(exc.code)
+        logger.warning(
+            "Gemini %s call failed for model %s: HTTP %s (%s)",
+            channel,
+            model_name,
+            exc.code,
+            category,
+        )
+        if getattr(exc, 'fp', None) is not None:
+            exc.close()
+        return f"HTTP {exc.code}"
+    if isinstance(exc, urllib.error.URLError):
+        reason_type = type(exc.reason).__name__ if getattr(exc, 'reason', None) is not None else "URLError"
+        logger.warning(
+            "Gemini %s call failed for model %s: URLError (%s)",
+            channel,
+            model_name,
+            reason_type,
+        )
+        return f"URLError:{reason_type}"
+    err_type = type(exc).__name__
+    logger.warning(
+        "Gemini %s call failed for model %s: %s",
+        channel,
+        model_name,
+        err_type,
+    )
+    return err_type
 
 from .torah_engine import (
     TANAKH_NAMES, TORAH_NAMES, TORAH_CORE_CONCEPTS,
@@ -451,7 +495,7 @@ def ai_chat_endpoint(request):
                     response = _IPV4_OPENER.open(req, timeout=25)
                     break
                 except Exception as e:
-                    last_error = str(e)
+                    last_error = _log_gemini_failure("stream", model, e)
 
             if not response:
                 if mode == 'nav':
@@ -547,8 +591,8 @@ def torah_ai_insights_api(request):
                     ans = resp_data.get('candidates', [{}])[0].get('content', {}).get('parts', [{}])[0].get('text', '')
                     if ans and len(ans.strip()) > 20:
                         return format_divine_name(re.sub(r'[*#]+', '', ans).strip())
-            except Exception:
-                logger.warning("Gemini fast call failed for model %s", m_name)
+            except Exception as e:
+                _log_gemini_failure("fast", m_name, e)
                 continue
         return ""
 
