@@ -16,11 +16,16 @@ def test_acronyms_js_defers_scanning_with_intersection_observer_and_idle_callbac
     assert "toggleAcronymTooltip" in src
 
 
-def test_book_detail_uses_stage0_content_visibility_and_eager_cover_image():
+def test_book_detail_loads_styles_in_extra_head_and_scopes_content_visibility():
     src = (BASE_DIR / "articles/templates/articles/book_detail.html").read_text(encoding="utf-8")
 
-    assert "content-visibility: auto" in src
-    assert "contain-intrinsic-size: auto 900px" in src
+    style_pos = src.index("<style>")
+    style_end = src.index("</style>")
+    content_pos = src.index("{% block content %}")
+    toc_pos = src.index('id="toc-column"')
+
+    assert style_pos < style_end < content_pos < toc_pos
+    assert ".chapter-section:nth-child(n+3) { content-visibility: auto; contain-intrinsic-size: auto 900px; }" in src
     assert "@media print" in src
     assert "content-visibility: visible !important" in src
     assert 'fetchpriority="high"' in src
@@ -28,3 +33,4 @@ def test_book_detail_uses_stage0_content_visibility_and_eager_cover_image():
     assert 'src="{{ book.cover_image.url }}" alt="{{ book.title|striptags }}" loading="lazy"' not in src
     assert 'id="chapter-{{ chapter.id }}"' in src
     assert "#chapter-625" in src
+    assert "<!--" not in src

@@ -90,6 +90,261 @@
   ]
 }
 </script>
+
+<style>
+    html { scroll-behavior: smooth; }
+    .book-reading-mode { font-family: 'Frank Ruhl Libre', serif; font-size: 1.3rem; line-height: 2; color: #2c3e50; }
+    .chapter-section:nth-child(n+3) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+    @media print {
+        .chapter-section, .chapter-section:nth-child(n+3) { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+    }
+    .book-cover-bg { background-color: rgba(0,0,0,0.02); border-left: 1px solid rgba(0,0,0,0.05); }
+    .summary-bg { background-color: #fafbfc; }
+    .buy-box-bg { background: rgba(212, 175, 55, 0.08); border: 1px dashed rgba(212, 175, 55, 0.4); }
+    .btn-cart-add { background: linear-gradient(135deg, #d4af37 0%, #b5952f 100%); color: #1e202c; border: none; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .btn-cart-add:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4) !important; color: #1e202c; }
+    
+    .toc-link { transition: all 0.3s ease; border-right: 4px solid transparent; }
+    .toc-link.active-gold { background-color: #fdfbf7 !important; color: #7a4f16 !important; border-right: 4px solid #7a4f16 !important; font-weight: 800 !important; box-shadow: inset 0 0 10px rgba(122, 79, 22, 0.08); }
+    
+    .chapter-highlight-flash {
+        animation: chapterFlashGold 2.4s ease-out;
+        border-radius: 10px;
+    }
+    @keyframes chapterFlashGold {
+        0% { background-color: rgba(212, 175, 55, 0.28); box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.18); }
+        100% { background-color: transparent; box-shadow: none; }
+    }
+
+    .content-card-bg { background-color: #ffffff; transition: all 0.4s ease; }
+    
+    body.dark-mode .text-primary { color: #d4af37 !important; }
+    body.dark-mode .text-dark { color: #f8fafc !important; }
+    body.dark-mode .text-secondary { color: #cbd5e1 !important; }
+    body.dark-mode .bg-light { background-color: #334155 !important; color: #f8fafc !important; }
+    body.dark-mode .list-group-item { background-color: transparent !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,0.1) !important; }
+    body.dark-mode .book-cover-bg { background-color: rgba(255,255,255,0.02); border-left-color: rgba(255,255,255,0.05); }
+    body.dark-mode .summary-bg { background-color: #1e293b; }
+    body.dark-mode .toc-link.active-gold { background-color: rgba(243, 211, 107, 0.12) !important; color: #f3d36b !important; border-right-color: #f3d36b !important; }
+    body.dark-mode .content-card-bg { background-color: #1e293b; border: 1px solid rgba(255,255,255,0.05) !important; }
+    body.dark-mode .article-content { color: #cbd5e1 !important; }
+
+    .zen-toggle-btn {
+        position: fixed;
+        bottom: 110px;
+        left: 35px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #a67c52 0%, #d4af37 100%);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        font-size: 1.5rem;
+        z-index: 10500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    html[dir="ltr"] .zen-toggle-btn { left: auto; right: 35px; }
+    .zen-toggle-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6); }
+    
+    body.zen-mode .top-navbar,
+    body.zen-mode .site-footer,
+    body.zen-mode .hero-section,
+    body.zen-mode .acc-toggle-btn,
+    body.zen-mode .global-ai-side-btn,
+    body.zen-mode .qa-floating-pill,
+    body.zen-mode .breadcrumb,
+    body.zen-mode #reading-progress-container,
+    body.zen-mode .hide-in-zen {
+        display: none !important;
+    }
+    body.zen-mode { background-color: #fdfbf7 !important; }
+    body.dark-mode.zen-mode { background-color: #0f172a !important; }
+    body.zen-mode .content-card-bg { box-shadow: none !important; background-color: transparent !important; border: none !important; }
+    body.zen-mode #main-content-col { max-width: 850px !important; margin: 0 auto !important; flex: 0 0 100% !important; padding-top: 5vh !important; padding-bottom: 15vh !important; }
+    body.zen-mode .zen-toggle-btn { background: #3f4050; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
+
+    .mobile-toc-btn {
+        position: fixed;
+        bottom: 180px;
+        right: 25px;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2c3e50 0%, #3f4050 100%);
+        color: #d4af37;
+        border: 2px solid #d4af37;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        font-size: 1.5rem;
+        z-index: 10500;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    
+    .mobile-toc-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .btn-close-toc {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: transparent;
+        border: none;
+        color: #dc3545;
+        font-size: 1.5rem;
+        z-index: 1060;
+    }
+
+    .mobile-toc-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 10490;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    @media (max-width: 991.98px) {
+        .mobile-toc-btn {
+            display: flex !important;
+        }
+        
+        .toc-nav-container {
+            position: fixed !important;
+            top: 0;
+            right: 0;
+            transform: translateX(100%);
+            width: 320px;
+            max-width: 85vw;
+            height: 100vh;
+            z-index: 10501;
+            background: #ffffff;
+            transition: transform 0.3s ease;
+            display: block !important;
+            padding: 0 !important;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.2);
+        }
+        
+        body.dark-mode .toc-nav-container {
+            background: #1e293b;
+        }
+
+        .toc-nav-container.toc-open {
+            transform: translateX(0);
+        }
+        
+        .mobile-toc-overlay.overlay-open {
+            display: block;
+            opacity: 1;
+        }
+
+        #toc-container {
+            position: relative !important;
+            top: 0 !important;
+            height: 100% !important;
+            max-height: 100vh !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding-top: 50px !important;
+        }
+    }
+
+    sup, sub, .MsoFootnoteReference, .footnote-ref, .footnote-backref, a[href*="ftn"], a[href*="footnote"], a[href*="fn-note-"], a[href*="fn-ref-"], a[href*="ref"] {
+        font-size: 0.9em !important;
+        font-weight: bold !important;
+        line-height: 0 !important;
+        vertical-align: baseline !important;
+        position: relative !important;
+        top: -0.4em !important;
+        text-decoration: none !important;
+        color: #7a4f16 !important;
+        margin: 0 2px !important;
+        display: inline-block;
+    }
+
+    body.dark-mode sup,
+    body.dark-mode sub,
+    body.dark-mode .MsoFootnoteReference,
+    body.dark-mode .footnote-ref,
+    body.dark-mode .footnote-backref,
+    body.dark-mode a[href*="ftn"],
+    body.dark-mode a[href*="footnote"],
+    body.dark-mode a[href*="fn-note-"],
+    body.dark-mode a[href*="fn-ref-"],
+    body.dark-mode a[href*="ref"] {
+        color: #f3d36b !important;
+    }
+
+    sup:hover, .footnote-ref:hover, .footnote-backref:hover {
+        text-decoration: underline !important;
+    }
+
+    @keyframes footnoteTargetPulse {
+        0% { background-color: rgba(212, 175, 55, 0.35); border-radius: 6px; }
+        100% { background-color: transparent; }
+    }
+    .footnote-target-pulse {
+        animation: footnoteTargetPulse 2.2s ease-out;
+    }
+
+    .custom-footnotes-container {
+        width: 100% !important;
+        max-width: none !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        padding-right: 0 !important;
+        padding-left: 0 !important;
+    }
+    .custom-footnotes-container > div[id^="footnote-"],
+    .custom-footnotes-container > .footnote-item {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
+    .custom-footnotes-container .footnote-body {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        text-align: justify !important;
+        text-align-last: right !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .custom-footnotes-container .footnote-body p {
+        text-align: justify !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        max-width: none !important;
+    }
+    .custom-footnotes-container .footnote-backref {
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 0.15em !important;
+        line-height: 1.8 !important;
+        white-space: nowrap;
+    }
+
+</style>
 {% endblock %}
 
 {% block breadcrumbs %}
@@ -366,260 +621,6 @@
     </div>
 </div>
 
-<style>
-    html { scroll-behavior: smooth; }
-    .book-reading-mode { font-family: 'Frank Ruhl Libre', serif; font-size: 1.3rem; line-height: 2; color: #2c3e50; }
-    .chapter-section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-    @media print {
-        .chapter-section { content-visibility: visible !important; contain-intrinsic-size: none !important; }
-    }
-    .book-cover-bg { background-color: rgba(0,0,0,0.02); border-left: 1px solid rgba(0,0,0,0.05); }
-    .summary-bg { background-color: #fafbfc; }
-    .buy-box-bg { background: rgba(212, 175, 55, 0.08); border: 1px dashed rgba(212, 175, 55, 0.4); }
-    .btn-cart-add { background: linear-gradient(135deg, #d4af37 0%, #b5952f 100%); color: #1e202c; border: none; transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .btn-cart-add:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4) !important; color: #1e202c; }
-    
-    .toc-link { transition: all 0.3s ease; border-right: 4px solid transparent; }
-    .toc-link.active-gold { background-color: #fdfbf7 !important; color: #7a4f16 !important; border-right: 4px solid #7a4f16 !important; font-weight: 800 !important; box-shadow: inset 0 0 10px rgba(122, 79, 22, 0.08); }
-    
-    .chapter-highlight-flash {
-        animation: chapterFlashGold 2.4s ease-out;
-        border-radius: 10px;
-    }
-    @keyframes chapterFlashGold {
-        0% { background-color: rgba(212, 175, 55, 0.28); box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.18); }
-        100% { background-color: transparent; box-shadow: none; }
-    }
-
-    .content-card-bg { background-color: #ffffff; transition: all 0.4s ease; }
-    
-    body.dark-mode .text-primary { color: #d4af37 !important; }
-    body.dark-mode .text-dark { color: #f8fafc !important; }
-    body.dark-mode .text-secondary { color: #cbd5e1 !important; }
-    body.dark-mode .bg-light { background-color: #334155 !important; color: #f8fafc !important; }
-    body.dark-mode .list-group-item { background-color: transparent !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,0.1) !important; }
-    body.dark-mode .book-cover-bg { background-color: rgba(255,255,255,0.02); border-left-color: rgba(255,255,255,0.05); }
-    body.dark-mode .summary-bg { background-color: #1e293b; }
-    body.dark-mode .toc-link.active-gold { background-color: rgba(243, 211, 107, 0.12) !important; color: #f3d36b !important; border-right-color: #f3d36b !important; }
-    body.dark-mode .content-card-bg { background-color: #1e293b; border: 1px solid rgba(255,255,255,0.05) !important; }
-    body.dark-mode .article-content { color: #cbd5e1 !important; }
-
-    .zen-toggle-btn {
-        position: fixed;
-        bottom: 110px;
-        left: 35px;
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #a67c52 0%, #d4af37 100%);
-        color: white;
-        border: none;
-        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
-        font-size: 1.5rem;
-        z-index: 10500;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-    }
-    html[dir="ltr"] .zen-toggle-btn { left: auto; right: 35px; }
-    .zen-toggle-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6); }
-    
-    body.zen-mode .top-navbar,
-    body.zen-mode .site-footer,
-    body.zen-mode .hero-section,
-    body.zen-mode .acc-toggle-btn,
-    body.zen-mode .global-ai-side-btn,
-    body.zen-mode .qa-floating-pill,
-    body.zen-mode .breadcrumb,
-    body.zen-mode #reading-progress-container,
-    body.zen-mode .hide-in-zen {
-        display: none !important;
-    }
-    body.zen-mode { background-color: #fdfbf7 !important; }
-    body.dark-mode.zen-mode { background-color: #0f172a !important; }
-    body.zen-mode .content-card-bg { box-shadow: none !important; background-color: transparent !important; border: none !important; }
-    body.zen-mode #main-content-col { max-width: 850px !important; margin: 0 auto !important; flex: 0 0 100% !important; padding-top: 5vh !important; padding-bottom: 15vh !important; }
-    body.zen-mode .zen-toggle-btn { background: #3f4050; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
-
-    .mobile-toc-btn {
-        position: fixed;
-        bottom: 180px;
-        right: 25px;
-        width: 55px;
-        height: 55px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #2c3e50 0%, #3f4050 100%);
-        color: #d4af37;
-        border: 2px solid #d4af37;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        font-size: 1.5rem;
-        z-index: 10500;
-        cursor: pointer;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-    }
-    
-    .mobile-toc-btn:hover {
-        transform: scale(1.1);
-        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
-    }
-
-    .btn-close-toc {
-        position: absolute;
-        top: 15px;
-        left: 15px;
-        background: transparent;
-        border: none;
-        color: #dc3545;
-        font-size: 1.5rem;
-        z-index: 1060;
-    }
-
-    .mobile-toc-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0,0,0,0.5);
-        z-index: 10490;
-        display: none;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    @media (max-width: 991.98px) {
-        .mobile-toc-btn {
-            display: flex !important;
-        }
-        
-        .toc-nav-container {
-            position: fixed !important;
-            top: 0;
-            right: 0;
-            transform: translateX(100%);
-            width: 320px;
-            max-width: 85vw;
-            height: 100vh;
-            z-index: 10501;
-            background: #ffffff;
-            transition: transform 0.3s ease;
-            display: block !important;
-            padding: 0 !important;
-            box-shadow: -5px 0 25px rgba(0,0,0,0.2);
-        }
-        
-        body.dark-mode .toc-nav-container {
-            background: #1e293b;
-        }
-
-        .toc-nav-container.toc-open {
-            transform: translateX(0);
-        }
-        
-        .mobile-toc-overlay.overlay-open {
-            display: block;
-            opacity: 1;
-        }
-
-        #toc-container {
-            position: relative !important;
-            top: 0 !important;
-            height: 100% !important;
-            max-height: 100vh !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
-            padding-top: 50px !important;
-        }
-    }
-
-    sup, sub, .MsoFootnoteReference, .footnote-ref, .footnote-backref, a[href*="ftn"], a[href*="footnote"], a[href*="fn-note-"], a[href*="fn-ref-"], a[href*="ref"] {
-        font-size: 0.9em !important;
-        font-weight: bold !important;
-        line-height: 0 !important;
-        vertical-align: baseline !important;
-        position: relative !important;
-        top: -0.4em !important;
-        text-decoration: none !important;
-        color: #7a4f16 !important;
-        margin: 0 2px !important;
-        display: inline-block;
-    }
-
-    body.dark-mode sup,
-    body.dark-mode sub,
-    body.dark-mode .MsoFootnoteReference,
-    body.dark-mode .footnote-ref,
-    body.dark-mode .footnote-backref,
-    body.dark-mode a[href*="ftn"],
-    body.dark-mode a[href*="footnote"],
-    body.dark-mode a[href*="fn-note-"],
-    body.dark-mode a[href*="fn-ref-"],
-    body.dark-mode a[href*="ref"] {
-        color: #f3d36b !important;
-    }
-
-    sup:hover, .footnote-ref:hover, .footnote-backref:hover {
-        text-decoration: underline !important;
-    }
-
-    @keyframes footnoteTargetPulse {
-        0% { background-color: rgba(212, 175, 55, 0.35); border-radius: 6px; }
-        100% { background-color: transparent; }
-    }
-    .footnote-target-pulse {
-        animation: footnoteTargetPulse 2.2s ease-out;
-    }
-
-    .custom-footnotes-container {
-        width: 100% !important;
-        max-width: none !important;
-        margin-right: 0 !important;
-        margin-left: 0 !important;
-        padding-right: 0 !important;
-        padding-left: 0 !important;
-    }
-    .custom-footnotes-container > div[id^="footnote-"],
-    .custom-footnotes-container > .footnote-item {
-        display: flex !important;
-        align-items: flex-start !important;
-        gap: 0.45rem !important;
-        width: 100% !important;
-        max-width: none !important;
-    }
-    .custom-footnotes-container .footnote-body {
-        flex: 1 1 0% !important;
-        min-width: 0 !important;
-        width: 100% !important;
-        max-width: none !important;
-        text-align: justify !important;
-        text-align-last: right !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .custom-footnotes-container .footnote-body p {
-        text-align: justify !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        max-width: none !important;
-    }
-    .custom-footnotes-container .footnote-backref {
-        flex: 0 0 auto !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        margin: 0 !important;
-        padding: 0 0.15em !important;
-        line-height: 1.8 !important;
-        white-space: nowrap;
-    }
-
-</style>
 
 <script>
     function deduplicateBookHeadings() {
