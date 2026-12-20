@@ -439,7 +439,7 @@ def ai_chat_endpoint(request):
             )
 
         def stream_google_response():
-            KNOWN_GOOD_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-pro-latest']
+            KNOWN_GOOD_MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-pro-latest']
             data_bytes = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}, ensure_ascii=False).encode('utf-8')
             response = None
             last_error = ""
@@ -538,7 +538,7 @@ def torah_ai_insights_api(request):
         if not api_key:
             return ""
         data_bytes = json.dumps({"contents": [{"parts": [{"text": prompt_text}]}]}, ensure_ascii=False).encode('utf-8')
-        for m_name in ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash-latest']:
+        for m_name in ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
             req = urllib.request.Request(url, data=data_bytes, headers={'Content-Type': 'application/json', 'x-goog-api-key': api_key})
             try:

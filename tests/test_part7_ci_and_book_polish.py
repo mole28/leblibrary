@@ -54,3 +54,11 @@ def test_book_detail_page_starts_heading_tree_at_h1_without_toc_h2_before_it():
     assert levels[0] == 1
     assert levels.count(1) == 1
     assert "<h3>&nbsp;</h3>" not in html
+
+def test_ai_engine_uses_active_gemini_models_without_retired_versions():
+    ai_src = (BASE_DIR / "articles/ai_engine.py").read_text(encoding="utf-8")
+
+    for retired in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-1.5-flash-latest"):
+        assert retired not in ai_src
+    assert "gemini-flash-latest" in ai_src
+    assert "gemini-3.5-flash-lite" in ai_src
