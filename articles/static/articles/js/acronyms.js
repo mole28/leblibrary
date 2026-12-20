@@ -383,10 +383,6 @@
                         const span = document.createElement('span');
                         span.className = 'lux-acronym';
                         span.setAttribute('data-meaning', meaning);
-                        span.setAttribute('tabindex', '0');
-                        span.setAttribute('role', 'button');
-                        span.setAttribute('aria-expanded', 'false');
-                        span.setAttribute('aria-label', `${word}: ${meaning}`);
                         span.textContent = word;
                         fragment.appendChild(span);
 
@@ -408,7 +404,6 @@
             document.querySelectorAll('.lux-acronym.is-open').forEach(el => {
                 if (el !== exceptEl) {
                     el.classList.remove('is-open');
-                    el.setAttribute('aria-expanded', 'false');
                 }
             });
         }
@@ -417,7 +412,6 @@
             const willOpen = !el.classList.contains('is-open');
             closeAllAcronyms(el);
             el.classList.toggle('is-open', willOpen);
-            el.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         }
 
         document.addEventListener('click', function(e) {
@@ -433,11 +427,6 @@
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 closeAllAcronyms(null);
-                return;
-            }
-            if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('lux-acronym')) {
-                e.preventDefault();
-                toggleAcronymTooltip(e.target);
             }
         });
     });

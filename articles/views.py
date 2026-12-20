@@ -180,6 +180,27 @@ for _alias, _canon in _PARASHA_ALIASES.items():
 
 _SECTION_FN_ID_RE = re.compile(r'\bid=(["\'])((?:fn-(?:note|ref)-|footnote-(?:ref-)?)[^"\']+)\1')
 _SECTION_FN_HREF_RE = re.compile(r'\bhref=(["\'])#((?:fn-(?:note|ref)-|footnote-(?:ref-)?)[^"\']+)\1')
+_EMBEDDED_H1_RE = re.compile(r'<(/?)h1\b([^>]*)>', re.IGNORECASE)
+
+def _demote_embedded_h1(html_content, target_tag='h2'):
+    if not html_content:
+        return html_content
+    return _EMBEDDED_H1_RE.sub(lambda m: f'<{m.group(1)}{target_tag}{m.group(2)}>', str(html_content))
+
+def _extract_weekly_parashot(parasha_label):
+    raw = re.sub(r'^פרשת\s+', '', str(parasha_label or '').strip()).strip()
+    if not raw:
+        return []
+    resolved_full = _resolve_parasha_name(raw)
+    if resolved_full in PARASHA_CANONICAL_NAMES:
+        return [resolved_full]
+    parts = [p.strip() for p in re.split(r'\s*[-–—,/]\s*', raw) if p.strip()]
+    found = []
+    for part in parts:
+        canon = _resolve_parasha_name(part)
+        if canon in PARASHA_CANONICAL_NAMES and canon not in found:
+            found.append(canon)
+    return found
 
 def _parasha_to_slug(name):
     return re.sub(r'\s+', '-', str(name or '').strip())
@@ -524,7 +545,7 @@ def article_detail(request, slug):
 
         return render(request, 'articles/article_detail.html', {
             'article': article,
-            'rendered_content': normalize_article_footnotes_html(article.content or ''),
+            'rendered_content': _demote_embedded_h1(normalize_article_footnotes_html(article.content or ''), 'h2'),
             'article_excerpt': _build_clean_excerpt(article.content, max_words=30),
             'article_parashot': _extract_article_parashot(article.parasha),
             'learning': learning_ctx,
@@ -937,12 +958,20 @@ def parasha_list(request, parasha_name=None):
         if not is_known_parasha and not articles.exists():
             raise Http404(f"הפרשה '{parasha_name}' לא נמצאה.")
 
+    jewish_cal = get_jewish_calendar_info()
+    current_weekly_parasha = (jewish_cal.get('parasha') or '').strip() if isinstance(jewish_cal, dict) else ''
+    current_weekly_parashot = _extract_weekly_parashot(current_weekly_parasha)
+    current_weekly_parasha_slug = _parasha_to_slug(current_weekly_parashot[0]) if current_weekly_parashot else ''
+
     return render(request, 'articles/parasha_list.html', {
         'current_page': 'parasha',
         'selected_parasha': selected_parasha,
         'selected_parasha_slug': selected_parasha_slug,
         'is_known_parasha': is_known_parasha,
         'articles': articles,
+        'current_weekly_parasha': current_weekly_parasha,
+        'current_weekly_parashot': current_weekly_parashot,
+        'current_weekly_parasha_slug': current_weekly_parasha_slug,
     })
 
 def book_detail(request, pk):
@@ -957,13 +986,16 @@ def book_detail(request, pk):
             raw_sec_html = sanitize_unsafe_links_html(getattr(sec, 'content', '') or '')
             if raw_sec_html:
                 norm_html = normalize_article_footnotes_html(raw_sec_html)
-                sec.rendered_content = _scope_section_footnotes(norm_html, sec.pk)
+                sec.rendered_content = _demote_embedded_h1(_scope_section_footnotes(norm_html, sec.pk), 'h3')
             else:
                 sec.rendered_content = ''
         chapter.rendered_sections = chapter_sections
 
     safe_book_summary = sanitize_unsafe_links_html(book.summary or '')
-    rendered_book_summary = normalize_article_footnotes_html(safe_book_summary) if (safe_book_summary and not book_chapters) else safe_book_summary
+    rendered_book_summary = _demote_embedded_h1(
+        normalize_article_footnotes_html(safe_book_summary) if (safe_book_summary and not book_chapters) else safe_book_summary,
+        'h2'
+    )
     book_excerpt = _build_clean_excerpt(book.summary or book.title or '', max_words=35)
 
     return render(request, 'articles/book_detail.html', {

@@ -35,23 +35,11 @@ def test_modals_accessibility_and_ai_disclaimers():
     assert "אין לסמוך על תשובות ה-AI להלכה למעשה" in modals_html
 
 
-def test_ai_modal_partials_match_accessibility_and_disclaimers():
-    qa_html = (BASE_DIR / "articles/templates/articles/partials/ai_qa_modal.html").read_text(encoding="utf-8")
-    nav_html = (BASE_DIR / "articles/templates/articles/partials/ai_nav_modal.html").read_text(encoding="utf-8")
-
-    assert 'aria-labelledby="aiQAModalTitle"' in qa_html
-    assert '<h2 id="aiQAModalTitle"' in qa_html
-    assert 'role="note"' in qa_html
-    assert "הסתייגות הלכתית וטכנולוגית:" in qa_html
-    assert 'aria-label="סגור"' in qa_html
-    assert 'aria-label="שלח שאלה"' in qa_html
-
-    assert 'aria-labelledby="aiGlobalNavModalTitle"' in nav_html
-    assert '<h2 id="aiGlobalNavModalTitle"' in nav_html
-    assert 'role="note"' in nav_html
-    assert "הערת שקיפות (AI):" in nav_html
-    assert 'aria-label="סגור"' in nav_html
-    assert 'aria-label="שלח שאלת ניווט"' in nav_html
+def test_unused_duplicate_modal_partials_removed():
+    partials_dir = BASE_DIR / "articles/templates/articles/partials"
+    assert not (partials_dir / "ai_qa_modal.html").exists()
+    assert not (partials_dir / "ai_nav_modal.html").exists()
+    assert not (partials_dir / "accessibility_menu.html").exists()
 
 
 def test_article_index_template_contrast_heading_hierarchy_and_scoped_css():

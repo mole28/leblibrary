@@ -87,19 +87,43 @@
 
 {% block content %}
 <div class="container mb-5 pb-5">
+
+    {% if grouped_articles %}
+    <div class="card index-toolbar-card p-3 p-md-4 mb-4 shadow-sm" style="background: linear-gradient(135deg, #fdfbf7 0%, #f6f0e2 100%); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 16px;">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0" style="border-color: #d8ccb8; border-radius: 0 50px 50px 0;">
+                        <i class="bi bi-search" style="color: #a67c52;" aria-hidden="true"></i>
+                    </span>
+                    <input type="search" id="indexQuickSearch" class="form-control border-start-0" placeholder="סינון מהיר לפי שם מאמר..." aria-label="סינון מהיר באינדקס המאמרים" autocomplete="off" style="border-color: #d8ccb8; border-radius: 50px 0 0 50px; box-shadow: none;">
+                    <button type="button" id="indexQuickSearchClear" class="btn btn-outline-secondary d-none ms-2 rounded-pill px-3" aria-label="נקה סינון">נקה</button>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <nav id="indexLetterNav" aria-label="קפיצה מהירה לפי אות" class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-1">
+                    {% for letter, articles in grouped_articles.items %}
+                    <a href="#letter-group-{{ forloop.counter }}" class="index-letter-pill">{{ letter }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
+        </div>
+        <div id="indexSearchStatus" class="small fw-semibold mt-2 d-none" style="color: #7a4f16;" aria-live="polite"></div>
+    </div>
+    {% endif %}
     
     <div class="card article-index-card p-4 p-md-5 shadow-sm" style="background-color: #fdfdf9; border: 1px solid #eaeaea; border-radius: 16px;">
-        <div class="row">
+        <div class="row" id="indexArticlesGrid">
             
             {% for letter, articles in grouped_articles.items %}
-            <div class="col-md-4 mb-5 d-flex flex-column align-items-center">
+            <div id="letter-group-{{ forloop.counter }}" class="col-md-4 mb-5 d-flex flex-column align-items-center index-letter-group">
                 
                 <div class="w-100" style="max-width: 250px;">
                     <h2 class="text-center fw-bold mb-4" style="color: #2c3e50; font-size: 2.2rem;">{{ letter }}</h2>
                     
                     <ul style="list-style-type: disc; padding-right: 25px; margin: 0;">
                         {% for article in articles %}
-                        <li class="mb-3" style="color: #2c3e50;">
+                        <li class="mb-3 index-article-item" style="color: #2c3e50;">
                             <a href="{% url 'articles:detail' article.slug|default:article.pk %}" class="text-decoration-none article-link" style="color: #1d4ed8; font-size: 1.15rem; transition: all 0.2s;">
                                 {{ article.title }}
                             </a>
@@ -119,6 +143,11 @@
             </div>
             {% endfor %}
             
+        </div>
+        <div id="indexEmptySearchState" class="text-center py-5 d-none">
+            <i class="bi bi-journal-x fs-1 d-block mb-2" style="color: #a67c52;" aria-hidden="true"></i>
+            <p class="h4 text-muted mb-3">לא נמצאו מאמרים התואמים לחיפוש.</p>
+            <button type="button" id="indexEmptyResetBtn" class="btn rounded-pill px-4 fw-bold" style="background: #d4af37; color: #1e202c;">הצג את כל המאמרים</button>
         </div>
     </div>
 
@@ -148,6 +177,53 @@
 </div>
 
 <style>
+    .index-letter-group {
+        scroll-margin-top: 24px;
+    }
+
+    .index-letter-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 8px;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 1px solid rgba(166, 124, 82, 0.4);
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .index-letter-pill:hover {
+        background-color: #1e293b;
+        color: #f7e199;
+        border-color: #d4af37;
+    }
+
+    body.dark-mode .index-toolbar-card {
+        background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%) !important;
+        border-color: rgba(212, 175, 55, 0.35) !important;
+    }
+
+    body.dark-mode .index-letter-pill {
+        background-color: #0f172a;
+        color: #f8fafc;
+        border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    body.dark-mode .index-letter-pill:hover {
+        background-color: #d4af37;
+        color: #0f172a;
+    }
+
+    body.dark-mode #indexSearchStatus {
+        color: #f3d36b !important;
+    }
+
     .article-link:hover {
         color: #1e3a8a !important;
         text-decoration: underline !important;
@@ -176,4 +252,72 @@
         100% { transform: scale(1); opacity: 1; }
     }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('indexQuickSearch');
+    const clearBtn = document.getElementById('indexQuickSearchClear');
+    const resetBtn = document.getElementById('indexEmptyResetBtn');
+    const statusEl = document.getElementById('indexSearchStatus');
+    const emptyEl = document.getElementById('indexEmptySearchState');
+    const groups = Array.from(document.querySelectorAll('.index-letter-group'));
+    if (!searchInput || groups.length === 0) return;
+
+    function normalizeHe(str) {
+        return String(str || '').replace(/[֑-ׇ"״'׳]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function filterIndex() {
+        const raw = searchInput.value.trim();
+        const words = normalizeHe(raw).split(' ').filter(Boolean);
+        let visibleCount = 0;
+
+        groups.forEach(group => {
+            const items = Array.from(group.querySelectorAll('.index-article-item'));
+            let groupMatches = 0;
+            items.forEach(li => {
+                const text = normalizeHe(li.textContent);
+                const ok = words.length === 0 || words.every(w => text.includes(w));
+                li.classList.toggle('d-none', !ok);
+                if (ok) {
+                    groupMatches += 1;
+                    visibleCount += 1;
+                }
+            });
+            group.classList.toggle('d-none', groupMatches === 0);
+            const pill = document.querySelector('#indexLetterNav a[href="#' + group.id + '"]');
+            if (pill) {
+                pill.classList.toggle('d-none', groupMatches === 0);
+            }
+        });
+
+        clearBtn.classList.toggle('d-none', raw.length === 0);
+        emptyEl.classList.toggle('d-none', visibleCount > 0 || words.length === 0);
+
+        if (words.length === 0) {
+            statusEl.classList.add('d-none');
+            statusEl.textContent = '';
+        } else {
+            statusEl.classList.remove('d-none');
+            if (visibleCount === 0) {
+                statusEl.textContent = 'לא נמצאו מאמרים התואמים לחיפוש.';
+            } else if (visibleCount === 1) {
+                statusEl.textContent = 'נמצא מאמר אחד התואם לחיפוש.';
+            } else {
+                statusEl.textContent = `נמצאו ${visibleCount} מאמרים התואמים לחיפוש.`;
+            }
+        }
+    }
+
+    function resetFilter() {
+        searchInput.value = '';
+        filterIndex();
+        searchInput.focus();
+    }
+
+    searchInput.addEventListener('input', filterIndex);
+    clearBtn.addEventListener('click', resetFilter);
+    if (resetBtn) resetBtn.addEventListener('click', resetFilter);
+});
+</script>
 {% endblock %}

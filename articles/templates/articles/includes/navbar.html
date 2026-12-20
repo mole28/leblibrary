@@ -32,6 +32,11 @@
             </a>
             
             <span class="nav-separator"></span> 
+            <a class="nav-link-custom {% if current_page == 'advanced_search' %}active{% endif %}" href="{% url 'articles:advanced_search' %}">
+                <i class="bi bi-search" aria-hidden="true"></i> <span data-i18n="nav_search">חיפוש תורני</span>
+            </a>
+            
+            <span class="nav-separator"></span> 
             <a class="nav-link-custom {% if current_page == 'contact' %}active{% endif %}" href="{% url 'articles:contact' %}">
                 <i class="bi bi-envelope"></i> <span data-i18n="nav_contact">צור קשר</span>
             </a>
