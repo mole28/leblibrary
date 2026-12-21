@@ -270,6 +270,16 @@ def normalize_article_footnotes_html(html_content):
         if current_def_run is not None:
             finalize_def_run(current_def_run)
 
+        for kind, num, a_tag in tokens:
+            if kind == 'def':
+                if not a_tag.get('aria-label'):
+                    a_tag['aria-label'] = f"חזרה להפניה {num} בטקסט"
+                if not a_tag.get('title'):
+                    a_tag['title'] = "חזרה למקום הקריאה בטקסט"
+            elif kind == 'ref':
+                if not a_tag.get('aria-label'):
+                    a_tag['aria-label'] = f"הערת שוליים {num}"
+
     for a in soup.find_all('a'):
         classes = a.get('class')
         if classes and len(classes) != len(set(classes)):

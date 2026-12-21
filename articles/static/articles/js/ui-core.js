@@ -104,17 +104,6 @@
                 }
             });
 
-            const listItems = menu.querySelectorAll('.acc-menu-list > li');
-            listItems.forEach(li => {
-                li.setAttribute('tabindex', '0');
-                li.setAttribute('role', 'button');
-                li.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        li.click();
-                    }
-                });
-            });
         }
 
         document.addEventListener('keydown', function(e) {

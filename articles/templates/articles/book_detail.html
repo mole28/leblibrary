@@ -150,6 +150,16 @@
     }
     html[dir="ltr"] .zen-toggle-btn { left: auto; right: 35px; }
     .zen-toggle-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6); }
+    .article-content h2[style*="#d4af37"],
+    .article-content h3[style*="#d4af37"],
+    .article-content h4[style*="#d4af37"] { color: #7a4f16 !important; }
+    body.dark-mode .article-content h2[style*="#d4af37"],
+    body.dark-mode .article-content h3[style*="#d4af37"],
+    body.dark-mode .article-content h4[style*="#d4af37"] { color: #f3d36b !important; }
+    @media (max-width: 768px) {
+        .zen-toggle-btn { left: 12px; right: auto; bottom: 188px; width: 44px; height: 44px; font-size: 1.15rem; }
+        html[dir="ltr"] .zen-toggle-btn { right: 12px; left: auto; }
+    }
     
     body.zen-mode .top-navbar,
     body.zen-mode .site-footer,
@@ -462,17 +472,17 @@
                 {% endif %}
 
                 {% if book.title != "זמני המילה וברכותיה" and book.title != "זריזין מקדימין למילה" %}
-                    <button onclick="toggleSpeech()" id="speechBtn" class="btn-print btn btn-outline-warning border shadow-sm" title="האזנה לספר" style="color: #a67c52; border-color: #a67c52;">
+                    <button onclick="toggleSpeech()" id="speechBtn" class="btn-print btn btn-outline-warning border shadow-sm" title="האזנה לספר" style="color: #7a4f16; border-color: #7a4f16;">
                         <i class="bi bi-volume-up-fill" id="speechIcon"></i> <span id="speechText">האזנה לקריאה</span>
                     </button>
-                    <button onclick="restartSpeech()" id="speechRestartBtn" class="btn-print btn btn-outline-warning border shadow-sm" title="התחל הקראה מחדש מראש הספר" style="display: none; color: #a67c52; border-color: #a67c52;">
+                    <button onclick="restartSpeech()" id="speechRestartBtn" class="btn-print btn btn-outline-warning border shadow-sm" title="התחל הקראה מחדש מראש הספר" style="display: none; color: #7a4f16; border-color: #7a4f16;">
                         <i class="bi bi-arrow-counterclockwise"></i> <span>מההתחלה</span>
                     </button>
                 {% endif %}
-                <button onclick="openShareModal()" class="btn-print btn btn-outline-warning border shadow-sm" title="שתף ספר זה" style="color: #a67c52; border-color: #a67c52;">
+                <button onclick="openShareModal()" class="btn-print btn btn-outline-warning border shadow-sm" title="שתף ספר זה" style="color: #7a4f16; border-color: #7a4f16;">
                     <i class="bi bi-share-fill"></i> שיתוף
                 </button>
-                <button onclick="copyCitation()" class="btn-print btn btn-outline-warning border shadow-sm" title="העתק קישור למקור" style="color: #a67c52; border-color: #a67c52;">
+                <button onclick="copyCitation()" class="btn-print btn btn-outline-warning border shadow-sm" title="העתק קישור למקור" style="color: #7a4f16; border-color: #7a4f16;">
                     <i class="bi bi-link-45deg"></i> העתק מקור
                 </button>
                 <button onclick="window.print()" class="btn-print btn btn-light border shadow-sm" title="הדפס ספר">
@@ -639,6 +649,7 @@
             return stripVav(na) === stripVav(nb);
         };
 
+        const toRemove = [];
         document.querySelectorAll('.book-section-block').forEach(block => {
             const secTitle = block.getAttribute('data-section-title') || '';
             const chapTitle = block.getAttribute('data-chapter-title') || '';
@@ -646,21 +657,26 @@
             if (!contentDiv) return;
 
             let checked = 0;
-            while (contentDiv.firstElementChild && checked < 2) {
+            let el = contentDiv.firstElementChild;
+            while (el && checked < 2) {
                 checked++;
-                const firstEl = contentDiv.firstElementChild;
-                const elText = (firstEl.innerText || firstEl.textContent || '').trim();
+                const elText = (el.textContent || '').trim();
                 if (!elText) {
-                    firstEl.remove();
+                    toRemove.push(el);
+                    el = el.nextElementSibling;
                     continue;
                 }
                 if (elText.length <= 120 && (titlesMatch(elText, secTitle) || titlesMatch(elText, chapTitle))) {
-                    firstEl.remove();
+                    toRemove.push(el);
+                    el = el.nextElementSibling;
                 } else {
                     break;
                 }
             }
         });
+        for (let i = 0; i < toRemove.length; i++) {
+            toRemove[i].remove();
+        }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
