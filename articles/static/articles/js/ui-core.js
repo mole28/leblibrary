@@ -435,20 +435,6 @@
         const progressBar = document.getElementById("reading-progress-bar"); if (progressBar) { progressBar.style.width = scrolled + "%"; }
     });
 
-    document.addEventListener("DOMContentLoaded", function() {
-        let badgeTicks = 0;
-        const breakOutInterval = setInterval(() => {
-            badgeTicks += 1;
-            const badge = document.querySelector('.grecaptcha-badge');
-            if (badge) {
-                clearInterval(breakOutInterval);
-                if (badge.parentElement !== document.body) { document.body.appendChild(badge); }
-            } else if (badgeTicks >= 50) {
-                clearInterval(breakOutInterval);
-            }
-        }, 100);
-    });
-
 // Expose only inline HTML template handlers explicitly (ES module scope stays private)
 Object.assign(window, {
     toggleLanguage,
