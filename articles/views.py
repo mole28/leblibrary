@@ -1510,53 +1510,62 @@ def _generate_audio_via_azure(chunks, tmp_path, azure_key, azure_region, voice="
     import time
     import urllib.error
     import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
     from xml.sax.saxutils import escape as xml_escape
 
     endpoint = f"https://{azure_region}.tts.speech.microsoft.com/cognitiveservices/v1"
     grouped = _group_chunks_for_azure(chunks, max_chars=2400)
+
+    def _fetch_one(chunk):
+        ssml = (
+            "<speak version='1.0' xml:lang='he-IL'>"
+            f"<voice xml:lang='he-IL' xml:gender='Male' name='{voice}'>"
+            f"{xml_escape(chunk)}"
+            "</voice></speak>"
+        ).encode("utf-8")
+        last_err = None
+        for attempt in range(3):
+            req = urllib.request.Request(
+                endpoint,
+                data=ssml,
+                headers={
+                    "Ocp-Apim-Subscription-Key": azure_key,
+                    "Content-Type": "application/ssml+xml",
+                    "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+                    "User-Agent": "LebLibraryTTS/1.0",
+                },
+                method="POST",
+            )
+            try:
+                with _IPV4_OPENER.open(req, timeout=30) as resp:
+                    audio_bytes = resp.read()
+                if not audio_bytes:
+                    raise OSError("Azure Speech returned empty audio")
+                return audio_bytes
+            except urllib.error.HTTPError as exc:
+                last_err = exc
+                if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    time.sleep(2.5 * (attempt + 1))
+                else:
+                    raise
+            except Exception as exc:
+                last_err = exc
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                else:
+                    raise
+        raise last_err
+
+    max_workers = min(3, max(1, len(grouped)))
+    if max_workers == 1:
+        audio_segments = [_fetch_one(c) for c in grouped]
+    else:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            audio_segments = list(pool.map(_fetch_one, grouped))
+
     with open(tmp_path, "wb") as out_f:
-        for chunk in grouped:
-            ssml = (
-                "<speak version='1.0' xml:lang='he-IL'>"
-                f"<voice xml:lang='he-IL' xml:gender='Male' name='{voice}'>"
-                f"{xml_escape(chunk)}"
-                "</voice></speak>"
-            ).encode("utf-8")
-            last_err = None
-            for attempt in range(3):
-                req = urllib.request.Request(
-                    endpoint,
-                    data=ssml,
-                    headers={
-                        "Ocp-Apim-Subscription-Key": azure_key,
-                        "Content-Type": "application/ssml+xml",
-                        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-                        "User-Agent": "LebLibraryTTS/1.0",
-                    },
-                    method="POST",
-                )
-                try:
-                    with _IPV4_OPENER.open(req, timeout=25) as resp:
-                        audio_bytes = resp.read()
-                    if not audio_bytes:
-                        raise OSError("Azure Speech returned empty audio")
-                    out_f.write(audio_bytes)
-                    last_err = None
-                    break
-                except urllib.error.HTTPError as exc:
-                    last_err = exc
-                    if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
-                        time.sleep(2.5 * (attempt + 1))
-                    else:
-                        raise
-                except Exception as exc:
-                    last_err = exc
-                    if attempt < 2:
-                        time.sleep(1.5 * (attempt + 1))
-                    else:
-                        raise
-            if last_err is not None:
-                raise last_err
+        for segment in audio_segments:
+            out_f.write(segment)
 
 
 def generate_audio_sync(text, file_path):
@@ -1671,15 +1680,61 @@ def _collect_book_audio_text(book):
         logger.warning("Failed collecting chapters for book audio %s", book.pk)
     return apply_tts_dictionary(raw_text)
 
-def _spawn_audio_generation_job(job_key, file_path, text_builder, force=False):
+def _acquire_audio_file_lock(lock_path, stale_seconds=1200):
+    now = time.time()
+    if os.path.exists(lock_path):
+        try:
+            if now - os.path.getmtime(lock_path) > stale_seconds:
+                os.remove(lock_path)
+        except OSError:
+            pass
+    try:
+        fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        try:
+            os.write(fd, f"{os.getpid()}:{threading.get_ident()}".encode("ascii"))
+        finally:
+            os.close(fd)
+        return True
+    except FileExistsError:
+        return False
+    except OSError:
+        return True
+
+def _release_audio_file_lock(lock_path):
+    try:
+        os.remove(lock_path)
+    except OSError:
+        pass
+
+def _audio_text_hash(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+def _read_audio_hash(hash_path):
+    try:
+        with open(hash_path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+def _write_audio_hash_atomic(hash_path, digest):
+    tmp_path = f"{hash_path}.{os.getpid()}.{threading.get_ident()}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write(digest)
+    os.replace(tmp_path, hash_path)
+
+def _spawn_audio_generation_job(job_key, file_path, text_builder, force=False, hash_path=None):
     lock_cache_key = f"audio_gen_lock_{job_key}"
     err_cache_key = f"audio_gen_err_{job_key}"
+    file_lock_path = f"{file_path}.lock"
     with _AUDIO_JOBS_LOCK:
         if job_key in _AUDIO_JOBS_IN_PROGRESS:
             return False
         if len(_AUDIO_JOBS_IN_PROGRESS) >= _MAX_CONCURRENT_AUDIO_JOBS:
             return False
-        if not cache.add(lock_cache_key, 1, 300):
+        if not cache.add(lock_cache_key, 1, 1200):
+            return False
+        if not _acquire_audio_file_lock(file_lock_path, stale_seconds=1200):
+            cache.delete(lock_cache_key)
             return False
         _AUDIO_JOBS_IN_PROGRESS.add(job_key)
 
@@ -1694,6 +1749,8 @@ def _spawn_audio_generation_job(job_key, file_path, text_builder, force=False):
                 final_text = text_builder()
                 if final_text:
                     generate_audio_sync(final_text, file_path)
+                    if hash_path and os.path.exists(file_path) and os.path.getsize(file_path) >= 1024:
+                        _write_audio_hash_atomic(hash_path, _audio_text_hash(final_text))
         except Exception:
             logger.exception("Background audio generation failed for %s", job_key)
             if not (os.path.exists(file_path) and os.path.getsize(file_path) >= 1024):
@@ -1701,6 +1758,7 @@ def _spawn_audio_generation_job(job_key, file_path, text_builder, force=False):
         finally:
             close_old_connections()
             cache.delete(lock_cache_key)
+            _release_audio_file_lock(file_lock_path)
             with _AUDIO_JOBS_LOCK:
                 _AUDIO_JOBS_IN_PROGRESS.discard(job_key)
 
@@ -1717,21 +1775,33 @@ def generate_article_audio_background(article_id, force=False):
         audio_dir = os.path.join(base_media, 'audio')
         os.makedirs(audio_dir, exist_ok=True)
         file_path = os.path.join(audio_dir, f"article_{article.id}.mp3")
+        hash_path = os.path.join(audio_dir, f"article_{article.id}.sha256")
+
+        current_text = _collect_article_audio_text(article)
+        if not current_text:
+            return
+        current_hash = _audio_text_hash(current_text)
+
         has_valid = os.path.exists(file_path) and os.path.getsize(file_path) >= 1024
-        if force or not has_valid:
-            _spawn_audio_generation_job(
-                f"article_{article.id}",
-                file_path,
-                lambda: _collect_article_audio_text(Article.objects.get(id=article_id)),
-                force=force,
-            )
+        hash_matches = has_valid and (_read_audio_hash(hash_path) == current_hash)
+
+        if hash_matches and not force:
+            return
+
+        _spawn_audio_generation_job(
+            f"article_{article.id}",
+            file_path,
+            lambda: _collect_article_audio_text(Article.objects.get(id=article_id)),
+            force=True,
+            hash_path=hash_path,
+        )
     except Exception:
         logger.warning("Failed scheduling background article audio for %s", article_id)
 
 @receiver(post_save, sender=Article)
 def trigger_article_audio_pregeneration(sender, instance, created, **kwargs):
     if instance.is_published:
-        transaction.on_commit(lambda: generate_article_audio_background(instance.id, force=True))
+        transaction.on_commit(lambda: generate_article_audio_background(instance.id, force=False))
 
 @ratelimit(rate=20, timeout=300)
 def get_article_audio(request, identifier):
@@ -1760,10 +1830,12 @@ def get_article_audio(request, identifier):
         recent_err = cache.get(f"audio_gen_err_{job_key}")
         if recent_err:
             return JsonResponse({'error': recent_err}, status=503)
+        hash_path = os.path.join(audio_dir, f"article_{art_id}.sha256")
         _spawn_audio_generation_job(
             job_key,
             file_path,
             lambda: _collect_article_audio_text(Article.objects.get(id=art_id)),
+            hash_path=hash_path,
         )
         return JsonResponse({'status': 'generating', 'retry_after': 5}, status=202)
 
