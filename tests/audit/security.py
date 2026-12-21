@@ -123,7 +123,7 @@ def run_checks(offline=False):
             and "div.textContent = text;" in sk
             and 'nav-chat-user">${userText}' not in sk
             and 'qa-chat-user">${userText}' not in sk
-            and "badgeTicks >= 50" in sk
+            and "grecaptcha-badge" not in sk
         )
         xss_out = _sanitize_ai_chunk(
             '<img src=x onerror=alert(1)> [click](javascript:alert(1)) [phish](//evil.example/a) [ok](/books/)',
