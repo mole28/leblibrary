@@ -755,24 +755,51 @@
         const speechIcon = document.getElementById('speechIcon');
         const restartBtn = document.getElementById('speechRestartBtn');
         try {
+            if (attempt === 0 || !fetchAudioWithPolling._startedAt) {
+                fetchAudioWithPolling._startedAt = Date.now();
+            }
             const response = await fetch(endpointUrl);
-            const data = await response.json();
+            let data = {};
+            try {
+                data = await response.json();
+            } catch (_) {
+                data = {};
+            }
 
-            if (response.status === 202 || data.status === 'generating') {
-                if (attempt >= 25) {
+            if (response.status === 202 || response.status === 429 || data.status === 'generating') {
+                if (attempt >= 30) {
+                    fetchAudioWithPolling._startedAt = 0;
                     cancelSpeechPolling();
                     speechText.innerText = 'האזנה לקריאה';
                     speechIcon.className = 'bi bi-volume-up-fill';
-                    alert('הכנת קובץ השמע נמשכת זמן רב מהרגיל. אנא נסה שוב בעוד רגע.');
+                    alert('הכנת קובץ השמע נמשכת זמן רב מהרגיל. התהליך ממשיך ברקע — אנא נסה שוב בעוד דקה.');
                     return;
                 }
-                const delayMs = Math.max(2000, (data.retry_after || 3) * 1000);
+                const elapsedSec = Math.max(1, Math.floor((Date.now() - fetchAudioWithPolling._startedAt) / 1000));
+                const mins = Math.floor(elapsedSec / 60);
+                const secs = String(elapsedSec % 60).padStart(2, '0');
+                const elapsedLabel = mins > 0 ? `${mins}:${secs}` : `${elapsedSec} שנ׳`;
+                speechText.innerText = elapsedSec >= 45
+                    ? `מכין אודיו ארוך... (${elapsedLabel})`
+                    : `מכין אודיו... (${elapsedLabel})`;
+
+                let delaySec;
+                if (response.status === 429) {
+                    delaySec = Math.min(30, 15 + attempt * 2);
+                } else {
+                    const baseSec = Math.max(5, Number(data.retry_after) || 5);
+                    if (attempt < 3) delaySec = baseSec;
+                    else if (attempt < 6) delaySec = 10;
+                    else if (attempt < 12) delaySec = 18;
+                    else delaySec = 25;
+                }
                 speechPollTimer = setTimeout(() => {
                     if (isLoadingAudio) fetchAudioWithPolling(endpointUrl, attempt + 1);
-                }, delayMs);
+                }, delaySec * 1000);
                 return;
             }
 
+            fetchAudioWithPolling._startedAt = 0;
             cancelSpeechPolling();
             if (data.audio_url) {
                 currentAudio = new Audio(data.audio_url);
