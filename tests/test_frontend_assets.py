@@ -1,3 +1,5 @@
+import pytest
+from django.test import Client
 from pathlib import Path
 from bs4 import BeautifulSoup
 from articles.models import normalize_article_footnotes_html
@@ -40,3 +42,19 @@ def test_accessibility_menu_uses_native_buttons_not_li_role_button():
     ui_core = Path("articles/static/articles/js/ui-core.js").read_text(encoding="utf-8")
     assert 'class="acc-menu-trigger"' in modals
     assert "li.setAttribute('role', 'button')" not in ui_core
+
+
+@pytest.mark.django_db
+def test_home_warning_button_and_modal_only_on_home():
+    client = Client(HTTP_HOST="leblibrary.co.il")
+    home_html = client.get("/", secure=True).content.decode("utf-8")
+    assert 'id="homeWarningBtn"' in home_html
+    assert 'id="homeWarningModal"' in home_html
+    assert "מחאה על חילול שם שמים" in home_html
+
+    search_html = client.get("/", {"q": "שבת"}, secure=True).content.decode("utf-8")
+    assert 'id="homeWarningBtn"' not in search_html
+    assert 'id="homeWarningModal"' not in search_html
+
+    about_html = client.get("/about/", secure=True).content.decode("utf-8")
+    assert 'id="homeWarningBtn"' not in about_html

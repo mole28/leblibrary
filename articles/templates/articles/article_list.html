@@ -27,11 +27,68 @@
   }
 }
 </script>
+<style>
+    .hero-section { position: relative; }
+    .home-warning-btn {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        z-index: 1052;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 50px;
+        background-color: #b91c1c;
+        color: #ffffff;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        font-weight: 700;
+        font-size: 0.95rem;
+        box-shadow: 0 4px 16px rgba(185, 28, 28, 0.55);
+        cursor: pointer;
+        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .home-warning-btn:hover,
+    .home-warning-btn:focus-visible {
+        background-color: #991b1b;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(153, 27, 27, 0.7);
+        outline: 3px solid #f3d36b;
+        outline-offset: 2px;
+    }
+    body.dark-mode #homeWarningModal .modal-content {
+        background-color: #1e293b;
+        color: #f8fafc;
+        border-color: #dc2626 !important;
+    }
+    body.dark-mode #homeWarningModal .modal-footer {
+        border-top-color: rgba(255, 255, 255, 0.12);
+    }
+    @media (max-width: 768px) {
+        .home-warning-btn {
+            top: 10px;
+            right: 10px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+    }
+    @media print {
+        .home-warning-btn { display: none !important; }
+    }
+</style>
 {% endblock %}
 
 {% block hero %}
 <div class="hero-section">
     <div class="hero-overlay"></div>
+    {% if not query %}
+    <button type="button" id="homeWarningBtn" class="home-warning-btn" data-bs-toggle="modal" data-bs-target="#homeWarningModal" aria-label="מחאה ואזהרה – לחץ לקריאה" title="מחאה ואזהרה">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <span>אזהרה</span>
+    </button>
+    {% endif %}
     <div class="hero-content text-center w-100">
         <h1 class="text-white mb-4 fw-bold display-4" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.8);" data-i18n="site_title">ספריית לייבוביץ</h1>
         
@@ -886,4 +943,30 @@
         }
     });
 </script>
+
+{% if not query %}
+<div class="modal fade" id="homeWarningModal" tabindex="-1" aria-labelledby="homeWarningModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-danger shadow-lg">
+            <div class="modal-header text-white" style="background-color: #b91c1c;">
+                <div class="modal-title fs-5 fw-bold mb-0 d-flex align-items-center gap-2" id="homeWarningModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                    <span>מחאה על חילול שם שמים – בהקמת ממשלה עם גוים שבעד אויבינו</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-0 me-auto" data-bs-dismiss="modal" aria-label="סגור"></button>
+            </div>
+            <div class="modal-body text-end p-4" style="line-height: 1.85; font-size: 1.05rem;">
+                <p>התורה מצווה אותנו במקומות רבים לא לכרות ברית עם גויי הארץ, ולא לתת להם חניה בארצנו, ולהתנהג לכל גוי שעובד ע"ז או לגוי שאינו מכיר בשלטון ישראל בריחוק ולא להתחבר איתם.</p>
+                <p>אחת מהקללות החמורות בתורה היא גוי השולט על ישראל, ח"ו. ואף בנ"ך מצאנו הרבה אזהרות וגינויים מהנביאים על הסתמכות על גוים. ובעיקר בעליית שיבת ציון היו מעם ישראל שהתערבו עם הגוים, התבוללו וכרתו עימהם ברית, ועזרא קרע בגדיו על זה והזהירם על זה, עי' פ"ט בעזרא.</p>
+                <p>מיחזקאל ניתן ללמוד שהגלות היא חילול השם גדול, ולהיפך כשישראל בא"י שולטים בה – הרי זה קידוש השם. וז"ל יחזקאל: "ויהי דבר ד' אלי לאמר, בן אדם בית ישראל ישבים על אדמתם ויטמאו אותה... ואפיץ אתם בגוים ויזרו בארצות כדרכם וכעלילותם שפטתים. ויבוא אל הגוים אשר באו שם ויחללו את שם קדשי באמר להם עם ד' אלה ומארצו יצאו, ואחמל על שם קדשי אשר חללהו בית ישראל בגוים אשר באו שמה. לכן אמור לבית ישראל כה אמר ד' א-לוהים לא למענכם אני עשה בית ישראל כי אם לשם קדשי אשר חללתם בגוים אשר באתם שם, וקדשתי את שמי הגדול המחלל בגוים אשר חללתם בתוכם וידעו הגוים כי אני ד'... בהקדשי בכם לעיניהם, ולקחתי אתכם מן הגוים וקבצתי אתכם מכל הארצות והבאתי אתכם אל אדמתכם, וזרקתי עליכם מים טהורים וטהרתם מכל טמאותיכם ומכל גלוליכם אטהר אתכם... ואת רוחי אתן בקרבכם ועשיתי את אשר בחקי תלכו ומשפטי תשמרו ועשיתם. וישבתם בארץ אשר נתתי לאבתיכם והייתם לי לעם ואנכי אהיה לכם לא-להים".</p>
+                <p>לכן עלינו לזעוק ולמחות על כבוד ד' המתחלל, ולזכור דברי הרצי"ה: "מלכות ישראל – קידוש השם: חזרנו פעמים הרבה על כך שעיקר כל התורה כולה הוא קידוש השם. הדבר היותר גדול הוא קידוש השם, והדבר היותר נורא הוא חילול השם. ישראל הם הנושאים של קידוש השם בעולם. כאשר ישראל נמצאים במצב של צבור וממלכה, מופיע כבוד ד' בעולם, שמקיף את הכל. לעומת זאת, כשאין צבור ואין מלכות בישראל, זהו חילול השם היותר הנורא... ועכשיו נוצר מצב הפוך: ממשלה המורכבת מתוך צירוף קולות של ערבים. תפארת של ממשלה?! בזוי כבוד ישראל! ממשלת מיעוט הוא דבר לא נורמלי, שאין דומה לו בעולם כולו, מצב ש'הגר אשר בקרבך יעלה עליך מעלה מעלה'... זהו חרפה, חילול השם, שאין לו תקון ואין לו כפרה".</p>
+                <p class="mb-0">ולזכור פסק הרב שלמה גורן: "שבכל נושא שאין לממשלה תמיכה של רוב יהודי בכנסת, אין החלטותיה שרירות ולא קיימות, באשר הן מבוססות על מיעוט של העם היהודי, וכלל גדול הוא בתורה בכל דבר דין ומשפט 'אַחֲרֵי רַבִּים לְהַטֹּת'. לכן ממשלה שנשענת על ערבים שמשלימים את הרוב שלה, נחשבת כממשלת מיעוט לכל דבר."</p>
+            </div>
+            <div class="modal-footer justify-content-start">
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">סגור</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
