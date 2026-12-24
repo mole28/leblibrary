@@ -68,9 +68,46 @@
         margin: 0 !important;
     }
     #homeWarningModal .modal-body,
-    #homeWarningModal .modal-body p {
+    #homeWarningModal .modal-body p,
+    #homeWarningModal .home-warning-footnotes {
         text-align: right !important;
         direction: rtl !important;
+    }
+    #homeWarningModal a.footnote-ref,
+    #homeWarningModal a.footnote-backref {
+        color: #991b1b;
+        font-weight: 700;
+        text-decoration: none;
+        padding: 0 2px;
+    }
+    #homeWarningModal a.footnote-ref:hover,
+    #homeWarningModal a.footnote-backref:hover {
+        text-decoration: underline;
+    }
+    #homeWarningModal .home-warning-footnotes {
+        margin-top: 1.25rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(185, 28, 28, 0.25);
+        font-size: 0.92rem;
+        line-height: 1.7;
+    }
+    #homeWarningModal .home-warning-footnotes ol {
+        padding-right: 1.4rem;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+    #homeWarningModal .home-warning-footnotes li {
+        margin-bottom: 0.35rem;
+    }
+    .lux-footnote-popup {
+        z-index: 1070 !important;
+    }
+    body.dark-mode #homeWarningModal a.footnote-ref,
+    body.dark-mode #homeWarningModal a.footnote-backref {
+        color: #fca5a5;
+    }
+    body.dark-mode #homeWarningModal .home-warning-footnotes {
+        border-top-color: rgba(255, 255, 255, 0.16);
     }
     body.dark-mode #homeWarningModal .modal-content {
         background-color: #1e293b;
@@ -970,11 +1007,21 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="סגור"></button>
             </div>
             <div class="modal-body text-start p-4" style="line-height: 1.85; font-size: 1.05rem; text-align: right !important;">
-                <p>התורה מצווה אותנו במקומות רבים לא לכרות ברית עם גויי הארץ, ולא לתת להם חניה בארצנו, ולהתנהג לכל גוי שעובד ע"ז או לגוי שאינו מכיר בשלטון ישראל בריחוק ולא להתחבר איתם.</p>
-                <p>אחת מהקללות החמורות בתורה היא גוי השולט על ישראל, ח"ו. ואף בנ"ך מצאנו הרבה אזהרות וגינויים מהנביאים על הסתמכות על גוים. ובעיקר בעליית שיבת ציון היו מעם ישראל שהתערבו עם הגוים, התבוללו וכרתו עימהם ברית, ועזרא קרע בגדיו על זה והזהירם על זה, עי' פ"ט בעזרא.</p>
+                <p>התורה מצווה אותנו במקומות רבים לא לכרות ברית עם גויי הארץ, ולא לתת להם חניה בארצנו, ולהתנהג לכל גוי שעובד ע"ז או לגוי שאינו מכיר בשלטון ישראל בריחוק ולא להתחבר איתם<a href="#home-warn-fn-1" id="home-warn-ref-1" class="footnote-ref" aria-label="הערת שוליים 1"><sup>[1]</sup></a>.</p>
+                <p>אחת מהקללות החמורות בתורה היא גוי השולט על ישראל, ח"ו<a href="#home-warn-fn-2" id="home-warn-ref-2" class="footnote-ref" aria-label="הערת שוליים 2"><sup>[2]</sup></a>. ואף בנ"ך מצאנו הרבה אזהרות וגינויים מהנביאים על הסתמכות על גוים<a href="#home-warn-fn-3" id="home-warn-ref-3" class="footnote-ref" aria-label="הערת שוליים 3"><sup>[3]</sup></a>. ובעיקר בעליית שיבת ציון היו מעם ישראל שהתערבו עם הגוים, התבוללו וכרתו עימהם ברית, ועזרא קרע בגדיו על זה והזהירם על זה, עי' פ"ט בעזרא.</p>
                 <p>מיחזקאל ניתן ללמוד שהגלות היא חילול השם גדול, ולהיפך כשישראל בא"י שולטים בה – הרי זה קידוש השם. וז"ל יחזקאל: "ויהי דבר ד' אלי לאמר, בן אדם בית ישראל ישבים על אדמתם ויטמאו אותה... ואפיץ אתם בגוים ויזרו בארצות כדרכם וכעלילותם שפטתים. ויבוא אל הגוים אשר באו שם ויחללו את שם קדשי באמר להם עם ד' אלה ומארצו יצאו, ואחמל על שם קדשי אשר חללהו בית ישראל בגוים אשר באו שמה. לכן אמור לבית ישראל כה אמר ד' א-לוהים לא למענכם אני עשה בית ישראל כי אם לשם קדשי אשר חללתם בגוים אשר באתם שם, וקדשתי את שמי הגדול המחלל בגוים אשר חללתם בתוכם וידעו הגוים כי אני ד'... בהקדשי בכם לעיניהם, ולקחתי אתכם מן הגוים וקבצתי אתכם מכל הארצות והבאתי אתכם אל אדמתכם, וזרקתי עליכם מים טהורים וטהרתם מכל טמאותיכם ומכל גלוליכם אטהר אתכם... ואת רוחי אתן בקרבכם ועשיתי את אשר בחקי תלכו ומשפטי תשמרו ועשיתם. וישבתם בארץ אשר נתתי לאבתיכם והייתם לי לעם ואנכי אהיה לכם לא-להים".</p>
-                <p>לכן עלינו לזעוק ולמחות על כבוד ד' המתחלל, ולזכור דברי הרצי"ה: "מלכות ישראל – קידוש השם: חזרנו פעמים הרבה על כך שעיקר כל התורה כולה הוא קידוש השם. הדבר היותר גדול הוא קידוש השם, והדבר היותר נורא הוא חילול השם. ישראל הם הנושאים של קידוש השם בעולם. כאשר ישראל נמצאים במצב של צבור וממלכה, מופיע כבוד ד' בעולם, שמקיף את הכל. לעומת זאת, כשאין צבור ואין מלכות בישראל, זהו חילול השם היותר הנורא... ועכשיו נוצר מצב הפוך: ממשלה המורכבת מתוך צירוף קולות של ערבים. תפארת של ממשלה?! בזוי כבוד ישראל! ממשלת מיעוט הוא דבר לא נורמלי, שאין דומה לו בעולם כולו, מצב ש'הגר אשר בקרבך יעלה עליך מעלה מעלה'... זהו חרפה, חילול השם, שאין לו תקון ואין לו כפרה".</p>
-                <p class="mb-0">ולזכור פסק הרב שלמה גורן: "שבכל נושא שאין לממשלה תמיכה של רוב יהודי בכנסת, אין החלטותיה שרירות ולא קיימות, באשר הן מבוססות על מיעוט של העם היהודי, וכלל גדול הוא בתורה בכל דבר דין ומשפט 'אַחֲרֵי רַבִּים לְהַטֹּת'. לכן ממשלה שנשענת על ערבים שמשלימים את הרוב שלה, נחשבת כממשלת מיעוט לכל דבר."</p>
+                <p>לכן עלינו לזעוק ולמחות על כבוד ד' המתחלל, ולזכור דברי הרצי"ה: "מלכות ישראל – קידוש השם: חזרנו פעמים הרבה על כך שעיקר כל התורה כולה הוא קידוש השם. הדבר היותר גדול הוא קידוש השם, והדבר היותר נורא הוא חילול השם. ישראל הם הנושאים של קידוש השם בעולם. כאשר ישראל נמצאים במצב של צבור וממלכה, מופיע כבוד ד' בעולם, שמקיף את הכל. לעומת זאת, כשאין צבור ואין מלכות בישראל, זהו חילול השם היותר הנורא... ועכשיו נוצר מצב הפוך: ממשלה המורכבת מתוך צירוף קולות של ערבים. תפארת של ממשלה?! בזוי כבוד ישראל! ממשלת מיעוט הוא דבר לא נורמלי, שאין דומה לו בעולם כולו, מצב ש'הגר אשר בקרבך יעלה עליך מעלה מעלה'... זהו חרפה, חילול השם, שאין לו תקון ואין לו כפרה"<a href="#home-warn-fn-4" id="home-warn-ref-4" class="footnote-ref" aria-label="הערת שוליים 4"><sup>[4]</sup></a>.</p>
+                <p class="mb-0">ולזכור פסק הרב שלמה גורן: "שבכל נושא שאין לממשלה תמיכה של רוב יהודי בכנסת, אין החלטותיה שרירות ולא קיימות, באשר הן מבוססות על מיעוט של העם היהודי, וכלל גדול הוא בתורה בכל דבר דין ומשפט 'אַחֲרֵי רַבִּים לְהַטֹּת'. לכן ממשלה שנשענת על ערבים שמשלימים את הרוב שלה, נחשבת כממשלת מיעוט לכל דבר."<a href="#home-warn-fn-5" id="home-warn-ref-5" class="footnote-ref" aria-label="הערת שוליים 5"><sup>[5]</sup></a></p>
+                <div class="home-warning-footnotes">
+                    <div class="fw-bold mb-2">הערות שוליים</div>
+                    <ol>
+                        <li id="home-warn-fn-1">ראה: שמות: כג, לב-לג. לד, יב. ויקרא: כ, כג. כה, כג. דברים: ז, ב. ז, כה. יב, ל. טו, ג. יז, טו. כג, כא ועוד. <a href="#home-warn-ref-1" class="footnote-backref" aria-label="חזרה להפניה 1 בטקסט" title="חזרה לטקסט">↩</a></li>
+                        <li id="home-warn-fn-2">ראה ויקרא: כ, כו. כג, ט. כו, טז. במדבר כג, ט. דברים: טו, ו. כח, מג ועוד הרבה. <a href="#home-warn-ref-2" class="footnote-backref" aria-label="חזרה להפניה 2 בטקסט" title="חזרה לטקסט">↩</a></li>
+                        <li id="home-warn-fn-3">ראה יהושע (כג, יב), שופטים (ב, ב), תהילים (קו, לה), ישעיה (ח, יב. ל, א-ב. לא, א), ירמיה (ב, יח ו-לו), יחזקאל (כט, ט), משלי (כד, כא) ודבה"י ב (טז, ז) ועוד הרבה. <a href="#home-warn-ref-3" class="footnote-backref" aria-label="חזרה להפניה 3 בטקסט" title="חזרה לטקסט">↩</a></li>
+                        <li id="home-warn-fn-4">פרק בהלכות כבוד מלכות ישראל. <a href="#home-warn-ref-4" class="footnote-backref" aria-label="חזרה להפניה 4 בטקסט" title="חזרה לטקסט">↩</a></li>
+                        <li id="home-warn-fn-5">העם והארץ (289). <a href="#home-warn-ref-5" class="footnote-backref" aria-label="חזרה להפניה 5 בטקסט" title="חזרה לטקסט">↩</a></li>
+                    </ol>
+                </div>
             </div>
             <div class="modal-footer justify-content-start">
                 <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">סגור</button>
