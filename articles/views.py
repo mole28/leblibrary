@@ -1837,7 +1837,9 @@ def get_article_audio(request, identifier):
             lambda: _collect_article_audio_text(Article.objects.get(id=art_id)),
             hash_path=hash_path,
         )
-        return JsonResponse({'status': 'generating', 'retry_after': 5}, status=202)
+        content_len = len(article.content or '')
+        retry_after = 25 if content_len > 50000 else (15 if content_len > 20000 else 6)
+        return JsonResponse({'status': 'generating', 'retry_after': retry_after}, status=202)
 
     file_version = int(os.path.getmtime(file_path)) if os.path.exists(file_path) else 1
     audio_url = f"{media_url}audio/{file_name}?v={file_version}"
@@ -1869,7 +1871,7 @@ def get_book_audio(request, book_id):
             file_path,
             lambda: _collect_book_audio_text(Book.objects.get(id=b_id)),
         )
-        return JsonResponse({'status': 'generating', 'retry_after': 5}, status=202)
+        return JsonResponse({'status': 'generating', 'retry_after': 20}, status=202)
 
     file_version = int(os.path.getmtime(file_path)) if os.path.exists(file_path) else 1
     audio_url = f"{media_url}audio/{file_name}?v={file_version}"

@@ -785,29 +785,46 @@
             if (response.status === 202 || response.status === 429 || data.status === 'generating') {
                 if (attempt >= 30) {
                     fetchAudioWithPolling._startedAt = 0;
+                    if (fetchAudioWithPolling._uiTimer) {
+                        clearInterval(fetchAudioWithPolling._uiTimer);
+                        fetchAudioWithPolling._uiTimer = null;
+                    }
                     cancelSpeechPolling();
                     speechText.innerText = 'האזנה לקריאה';
                     speechIcon.className = 'bi bi-volume-up-fill';
                     alert('הכנת קובץ השמע נמשכת זמן רב מהרגיל. התהליך ממשיך ברקע — אנא נסה שוב בעוד דקה.');
                     return;
                 }
-                const elapsedSec = Math.max(1, Math.floor((Date.now() - fetchAudioWithPolling._startedAt) / 1000));
-                const mins = Math.floor(elapsedSec / 60);
-                const secs = String(elapsedSec % 60).padStart(2, '0');
-                const elapsedLabel = mins > 0 ? `${mins}:${secs}` : `${elapsedSec} שנ׳`;
-                speechText.innerText = elapsedSec >= 45
-                    ? `מכין אודיו ארוך... (${elapsedLabel})`
-                    : `מכין אודיו... (${elapsedLabel})`;
+                const updateElapsedLabel = () => {
+                    if (!isLoadingAudio || !fetchAudioWithPolling._startedAt) {
+                        if (fetchAudioWithPolling._uiTimer) {
+                            clearInterval(fetchAudioWithPolling._uiTimer);
+                            fetchAudioWithPolling._uiTimer = null;
+                        }
+                        return;
+                    }
+                    const elapsedSec = Math.max(1, Math.floor((Date.now() - fetchAudioWithPolling._startedAt) / 1000));
+                    const mins = Math.floor(elapsedSec / 60);
+                    const secs = String(elapsedSec % 60).padStart(2, '0');
+                    const elapsedLabel = mins > 0 ? `${mins}:${secs}` : `${elapsedSec} שנ׳`;
+                    speechText.innerText = elapsedSec >= 45
+                        ? `מכין אודיו ארוך... (${elapsedLabel})`
+                        : `מכין אודיו... (${elapsedLabel})`;
+                };
+                updateElapsedLabel();
+                if (!fetchAudioWithPolling._uiTimer) {
+                    fetchAudioWithPolling._uiTimer = setInterval(updateElapsedLabel, 1000);
+                }
 
                 let delaySec;
                 if (response.status === 429) {
-                    delaySec = Math.min(30, 15 + attempt * 2);
+                    delaySec = Math.min(45, 25 + attempt * 2);
                 } else {
-                    const baseSec = Math.max(5, Number(data.retry_after) || 5);
-                    if (attempt < 3) delaySec = baseSec;
-                    else if (attempt < 6) delaySec = 10;
-                    else if (attempt < 12) delaySec = 18;
-                    else delaySec = 25;
+                    const baseSec = Math.max(6, Number(data.retry_after) || 6);
+                    if (attempt < 2) delaySec = baseSec;
+                    else if (attempt < 4) delaySec = Math.max(baseSec, 15);
+                    else if (attempt < 8) delaySec = Math.max(baseSec, 22);
+                    else delaySec = Math.max(baseSec, 30);
                 }
                 speechPollTimer = setTimeout(() => {
                     if (isLoadingAudio) fetchAudioWithPolling(endpointUrl, attempt + 1);
@@ -816,6 +833,10 @@
             }
 
             fetchAudioWithPolling._startedAt = 0;
+            if (fetchAudioWithPolling._uiTimer) {
+                clearInterval(fetchAudioWithPolling._uiTimer);
+                fetchAudioWithPolling._uiTimer = null;
+            }
             cancelSpeechPolling();
             if (data.audio_url) {
                 currentAudio = new Audio(data.audio_url);

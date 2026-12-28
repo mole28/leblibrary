@@ -58,3 +58,12 @@ def test_home_warning_button_and_modal_only_on_home():
 
     about_html = client.get("/about/", secure=True).content.decode("utf-8")
     assert 'id="homeWarningBtn"' not in about_html
+
+
+def test_audio_polling_backoff_avoids_rate_limit():
+    v_src = Path("articles/views.py").read_text(encoding="utf-8")
+    assert "retry_after = 25 if content_len > 50000 else (15 if content_len > 20000 else 6)" in v_src
+    for rel in ("articles/templates/articles/article_detail.html", "articles/templates/articles/book_detail.html"):
+        tpl = Path(rel).read_text(encoding="utf-8")
+        assert "fetchAudioWithPolling._uiTimer" in tpl
+        assert "Math.max(baseSec, 30)" in tpl
