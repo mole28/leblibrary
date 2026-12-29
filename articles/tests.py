@@ -31,7 +31,7 @@ class AboutPageTests(TestCase):
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(r2.status_code, 200)
         self.assertIn("אודות ספריית לייבוביץ", r2.content.decode("utf-8"))
-        self.assertIn("התוכן התורני והשימוש בבינה מלאכותית", r2.content.decode("utf-8"))
+        self.assertIn("כלי עזר של בינה מלאכותית", r2.content.decode("utf-8"))
 
 
 class SiteFixesRegressionTests(TestCase):
