@@ -14,7 +14,7 @@ from articles.models import Article
 
 def test_single_article_audio_post_save_receiver():
     matches = [
-        ref for _, ref in post_save.receivers
+        ref for _, ref, *_ in post_save.receivers
         if getattr(ref(), "__name__", "") == "trigger_article_audio_pregeneration"
     ]
     assert len(matches) == 1

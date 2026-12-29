@@ -270,3 +270,6 @@ CKEDITOR_5_CONFIGS = {
         },
     },
 }
+
+# Django 5.2+ transitional setting (HTTPS default for URLField)
+FORMS_URLFIELD_ASSUME_HTTPS = True
