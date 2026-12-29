@@ -1,53 +1,194 @@
 {% extends 'articles/base.html' %}
 
 {% block title %}אודות | ספריית לייבוביץ{% endblock %}
-{% block meta_description %}אודות ספריית לייבוביץ והרב משה לייבוביץ — ספרייה תורנית דיגיטלית, ספרי הלכה ומאמרים, וכלי מחקר תורניים מתקדמים ללימוד ועיון.{% endblock %}
+{% block meta_description %}אודות ספריית לייבוביץ — ספרים, קונטרסים, מאמרים ובירורים תורניים בהלכה, באגדה ובפרשת השבוע מאת משה לייבוביץ, לצד כלי עזר ללימוד ולעיון.{% endblock %}
 {% block og_title %}אודות | ספריית לייבוביץ{% endblock %}
-{% block og_description %}אודות ספריית לייבוביץ והרב משה לייבוביץ — ספרייה תורנית דיגיטלית, ספרי הלכה ומאמרים, וכלי מחקר תורניים מתקדמים ללימוד ועיון.{% endblock %}
+{% block og_description %}אודות ספריית לייבוביץ — ספרים, קונטרסים, מאמרים ובירורים תורניים בהלכה, באגדה ובפרשת השבוע מאת משה לייבוביץ, לצד כלי עזר ללימוד ולעיון.{% endblock %}
 
+{% block extra_head %}
 <style>
-    .article-content p {
-        text-align: justify;
-        text-justify: inter-word;
+    .about-card {
+        border-radius: 20px;
+        background: linear-gradient(to bottom, #ffffff, #fdfbf7);
+    }
+    .about-title {
+        color: #2c3e50;
+    }
+    .about-divider {
+        width: 80px;
+        height: 4px;
+        background: #d4af37;
+        margin: 18px auto 0;
+        border-radius: 2px;
+    }
+    .about-content {
+        font-size: 1.1rem;
+        color: #334155;
+        line-height: 1.85;
+        text-align: right;
         overflow-wrap: break-word;
         word-break: normal;
-        max-width: 100%;
+    }
+    .about-section {
+        margin-top: 2rem;
+    }
+    .about-section-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .about-list {
+        padding-right: 1.35rem;
+        padding-left: 0;
+        margin-bottom: 1rem;
+    }
+    .about-list li {
+        margin-bottom: 0.65rem;
+    }
+    .about-sublist {
+        padding-right: 1.35rem;
+        padding-left: 0;
+        margin-top: 0.45rem;
+        margin-bottom: 0.25rem;
+    }
+    .about-sublist li {
+        margin-bottom: 0.35rem;
+    }
+    .about-content a {
+        color: #1e40af;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .about-content a:hover,
+    .about-content a:focus-visible {
+        color: #1e3a8a;
+    }
+    .about-identity-note {
+        margin-top: 2.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(100, 116, 139, 0.25);
+        font-size: 0.98rem;
+        color: #475569;
+    }
+    body.dark-mode .about-title,
+    body.dark-mode .about-section-title {
+        color: #f8fafc !important;
+    }
+    body.dark-mode .about-content {
+        color: #e2e8f0;
+    }
+    body.dark-mode .about-content a {
+        color: #f3d36b;
+    }
+    body.dark-mode .about-content a:hover,
+    body.dark-mode .about-content a:focus-visible {
+        color: #fde68a;
+    }
+    body.dark-mode .about-identity-note {
+        color: #cbd5e1;
+        border-top-color: rgba(255, 255, 255, 0.16);
     }
 </style>
+{% endblock %}
+
 {% block content %}
 <div class="container py-5 mb-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card shadow-lg p-5 border-0" style="border-radius: 20px; background: linear-gradient(to bottom, #ffffff, #fdfbf7);">
-                <div class="text-center mb-5">
-                    <h1 class="fw-bold display-4" style="color: #2c3e50;">אודות הספרייה</h1>
-                    <div style="width: 80px; height: 4px; background: #d4af37; margin: 20px auto; border-radius: 2px;"></div>
+            <div class="card shadow-lg p-4 p-md-5 border-0 about-card">
+                <div class="text-center mb-4">
+                    <h1 class="fw-bold display-5 about-title">אודות ספריית לייבוביץ</h1>
+                    <div class="about-divider"></div>
                 </div>
-                
-                <div class="article-content" dir="rtl" style="font-size: 1.2rem; color: #4a5568; text-align: justify; text-justify: inter-word; line-height: 1.85; overflow-wrap: break-word; word-break: normal;">
-                    <p class="mb-4">
-                        <strong>ברוכים הבאים לספריית לייבוביץ</strong> — מאגר תורני מקוון הכולל עשרות מאמרים תורניים ועיוניים, ספרים וקונטרסים בהלכה, באגדה ובפרשת השבוע, לצד מדור שאלות ותשובות, מאת משה לייבוביץ (טירת כרמל).
+
+                <div class="about-content" dir="rtl">
+                    <p class="mb-3">
+                        ספריית לייבוביץ מרכזת ספרים, קונטרסים, מאמרים ובירורים תורניים בהלכה, באגדה ובפרשת השבוע מאת משה לייבוביץ.
                     </p>
                     <p class="mb-4">
-                        מטרת האתר היא להנגיש את התכנים והמקורות ללומדים ולמעיינים בצורה מסודרת, נקיה ונוחה לקריאה מכל מכשיר, ללא צורך בהרשמה.
-                    </p>
-                    <p class="mb-4">
-                        לצד המאמרים והספרים עומדים לרשות הלומדים כלי עזר שימושיים: חיפוש בתנ"ך ובדברי חז"ל (גימטריה, דילוגים ועוד), מחשבוני המרת מידות חז"ל (אורך, נפח ומשקל), מילון ראשי תיבות, מתרגם ומילון ארמי-עברי ואפשרות להאזנה קולית למאמרים.
+                        מטרת האתר היא להנגיש את הדברים ללומדים במקום אחד, בצורה מסודרת ונוחה לקריאה, באופן חופשי וללא צורך בהרשמה.
                     </p>
 
-                    <!-- חתימה -->
-                    <div class="text-center mt-5" style="opacity: 0.6; transform: skewX(-10deg);">
-                        <p style="font-family: 'Courier New', Courier, monospace; letter-spacing: 2px; font-size: 0.85rem; color: #333; font-weight: 600;">
-                            The website was developed and built by ML
-                        </p>
-                    </div>
+                    <section class="about-section">
+                        <h2 class="about-section-title">מדורי הספרייה</h2>
+                        <ul class="about-list">
+                            <li>
+                                <a href="{% url 'articles:books' %}">ספרים וקונטרסים</a>: חיבורים בנושאי הלכה ועיון הפתוחים לקריאה דיגיטלית, וחלקם זמינים גם במהדורה מודפסת.
+                            </li>
+                            <li>
+                                <a href="{% url 'articles:articles_index' %}">מאמרים</a> ו<a href="{% url 'articles:parasha' %}">פרשת השבוע</a>: בירורים בסוגיות שונות על יסוד המקרא, דברי חז"ל, הראשונים והאחרונים.
+                            </li>
+                            <li>
+                                <a href="{% url 'articles:qa' %}">שאלות ותשובות</a>: בירורים ומענים לשאלות הלכתיות ורעיוניות.
+                            </li>
+                        </ul>
+                        <p class="mb-0">הספרייה מתעדכנת מעת לעת בתכנים נוספים.</p>
+                    </section>
 
-                    <!-- הערת הבהרה קצרה לבוטים ומנועי חיפוש -->
-                    <div class="mt-5 pt-3 border-top text-center" style="opacity: 0.7;">
-                        <p style="font-size: 11px; color: #6c757d; line-height: 1.4; margin-bottom: 0; font-family: Arial, sans-serif;">
-                            נ.ב: האתר לא קשור לישעיה ליבוביץ או למשפחתו, ולא לטוען הרבני משה ליבוביץ (ולא לאתרים: din.co.il ו-mleibowitz.co.il).
+                    <section class="about-section">
+                        <h2 class="about-section-title">כלי עזר ללימוד ולעיון</h2>
+                        <p class="mb-3">לצד התכנים הכתובים שולבו באתר כלי עזר לשימוש הלומדים:</p>
+                        <ul class="about-list mb-0">
+                            <li>
+                                <a href="{% url 'articles:advanced_search' %}">מנוע חיפוש ועיון תורני</a>: חיפוש בתנ"ך, במשנה, בתוספתא, בתלמוד הבבלי והירושלמי, ברמב"ם ובשולחן ערוך. המנוע כולל חיפוש לפי כתיב מלא וחסר, גימטריה, ראשי וסופי תיבות, היפוך אותיות ודילוגים, לצד עיון בפרקים עם מפרשים וכלים לניתוח ולקישור בין מקורות.
+                            </li>
+                            <li>
+                                <a href="{% url 'articles:aramaic_translator' %}">מתרגם ומילון ארמי־עברי</a>: להבנת מילים וביטויים בלשון התלמוד הבבלי, התלמוד הירושלמי וספר הזוהר.
+                            </li>
+                            <li>
+                                <a href="{% url 'articles:advanced_search' %}">מילון ראשי תיבות</a>: לפענוח קיצורים וראשי תיבות בספרות התורנית.
+                            </li>
+                            <li>
+                                <strong>מחשבוני מידות ומשקלות</strong>: להמרת מידות אורך, נפח ומשקל המופיעות בדברי חז"ל ובפוסקים:
+                                <ul class="about-sublist">
+                                    <li><a href="{% url 'articles:calculator' %}">מחשבון מידות אורך</a></li>
+                                    <li><a href="{% url 'articles:volume_calculator' %}">מחשבון מידות נפח</a></li>
+                                    <li><a href="{% url 'articles:weight_calculator' %}">מחשבון משקל ומטבעות</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>האזנה קולית</strong>: אפשרות לשמוע הקראה של התוכן הכתוב באתר.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="about-section">
+                        <h2 class="about-section-title">התוכן התורני והשימוש בבינה מלאכותית</h2>
+                        <p class="mb-3">
+                            הספרים והמאמרים שבספרייה נכתבים בידי המחבר מתוך לימוד ועיון במקורות, ואינם נכתבים באמצעות בינה מלאכותית.
                         </p>
-                    </div>
+                        <p class="mb-3">
+                            השימוש בבינה מלאכותית באתר נעשה במסגרת כלי העזר הטכנולוגיים, כגון סיוע בחיפוש ובניתוח מידע, וכן בהפקת שיעורי וידאו המבוססים על חלק מן המאמרים.
+                        </p>
+                        <p class="mb-3">
+                            ההקראה הקולית באתר נועדה להשמיע את הטקסט הכתוב עצמו, ואילו שיעורי הווידאו הם עיבוד המיועד להנגשת הדברים בדרך נוספת.
+                            <strong>המאמר הכתוב הוא המקור והעיקר.</strong>
+                        </p>
+                        <p class="mb-0">
+                            מאחר שכלים ממוחשבים עלולים לטעות, יש לבדוק את הדברים במקורותיהם. בשאלות הלכה למעשה יש לברר את הדברים עם מורה הוראה.
+                        </p>
+                    </section>
+
+                    <section class="about-section">
+                        <h2 class="about-section-title">הערות ותיקונים</h2>
+                        <p class="mb-2">
+                            על אף ההשתדלות לדייק במקורות ובניסוח הדברים, "שגיאות מי יבין".
+                        </p>
+                        <p class="mb-0">
+                            הערות, תיקונים והפניות למקורות נוספים יתקבלו בברכה באמצעות <a href="{% url 'articles:contact' %}">עמוד יצירת הקשר</a>.
+                        </p>
+                    </section>
+
+                    <section class="about-identity-note">
+                        <h2 class="h6 fw-bold mb-2">הבהרת זהות</h2>
+                        <p class="mb-0">
+                            למניעת בלבול בין אנשים בעלי שמות דומים, יובהר כי ספריית לייבוביץ אינה קשורה לפרופ' ישעיהו ליבוביץ או למשפחתו, ואינה קשורה לטוען הרבני משה ליבוביץ ולאתרים המיוחסים לו.
+                        </p>
+                    </section>
                 </div>
             </div>
         </div>

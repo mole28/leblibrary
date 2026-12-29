@@ -79,7 +79,9 @@ def test_about_and_llms_txt_updates():
     about_resp = client.get("/about/", secure=True)
     assert about_resp.status_code == 200
     about_html = about_resp.content.decode("utf-8")
-    assert "מאגר תורני מקוון" in about_html
+    assert "אודות ספריית לייבוביץ" in about_html
+    assert "התוכן התורני והשימוש בבינה מלאכותית" in about_html
+    assert "הבהרת זהות" in about_html
 
     llms_resp = client.get("/llms.txt", secure=True)
     assert llms_resp.status_code == 200
