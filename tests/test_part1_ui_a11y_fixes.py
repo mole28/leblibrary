@@ -19,12 +19,12 @@ def test_modals_accessibility_and_ai_disclaimers():
     assert '<div id="acc-floating-toggle"' not in modals_html
     assert 'aria-label="איפוס כל ההגדרות"' in modals_html
     assert 'aria-label="סגור תפריט נגישות"' in modals_html
-    assert 'aria-label="עוזר AI להתמצאות באתר"' in modals_html
-
-    assert 'aria-labelledby="aiGlobalNavModalTitle"' in modals_html
-    assert 'id="aiGlobalNavModalTitle"' in modals_html
-    assert 'aria-labelledby="aiQAModalTitle"' in modals_html
-    assert 'id="aiQAModalTitle"' in modals_html
+    assert 'id="aiHubBtn"' in modals_html
+    assert 'data-bs-target="#aiAssistantModal"' in modals_html
+    assert 'aria-labelledby="aiAssistantModalTitle"' in modals_html
+    assert 'id="aiAssistantModalTitle"' in modals_html
+    assert 'id="aiQaTabBtn"' in modals_html
+    assert 'id="aiNavTabBtn"' in modals_html
     assert 'aria-labelledby="luxShareModalTitle"' in modals_html
     assert 'id="luxShareModalTitle"' in modals_html
     assert '<h5 class="modal-title' not in modals_html
@@ -71,7 +71,7 @@ def test_rendered_home_and_index_pages_include_part1_fixes():
     assert '<button type="button" id="acc-floating-toggle"' in home_html
     assert "הסתייגות הלכתית וטכנולוגית:" in home_html
     assert "הערת שקיפות (AI):" in home_html
-    assert '<h2 id="aiQAModalTitle"' in home_html
+    assert '<h2 id="aiAssistantModalTitle"' in home_html
 
     index_resp = client.get("/index/", secure=True)
     assert index_resp.status_code == 200

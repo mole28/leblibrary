@@ -298,9 +298,10 @@
         body.dark-mode .nav-chat-bot, body.dark-mode .qa-chat-bot { background-color: #0f172a !important; border-color: #d4af37 !important; color: #e2e8f0 !important; }
         body.dark-mode .modal-footer { background-color: #1e293b !important; border-top-color: #334155 !important; }
 
-        .acc-toggle-btn { position: fixed; left: 0; top: 20%; width: 80px; height: 70px; display: flex; align-items: center; justify-content: center; background-color: #000; color: #fff; border-top-right-radius: 8px; border-bottom-right-radius: 8px; cursor: pointer; z-index: 1050; box-shadow: 2px 2px 10px rgba(0,0,0,0.4); transition: 0.3s; }
-        .acc-toggle-btn i { font-size: 2.2rem !important; }
-        .acc-toggle-btn:hover { background-color: #222; }
+        .acc-toggle-btn { position: fixed; left: 0; top: 18%; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); color: #f8fafc; border: 1.5px solid rgba(212, 175, 55, 0.75); border-left: none; border-radius: 0 10px 10px 0; cursor: pointer; z-index: 1050; box-shadow: 2px 4px 12px rgba(0,0,0,0.28); transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+        html[dir="ltr"] .acc-toggle-btn { left: auto; right: 0; border-left: 1.5px solid rgba(212, 175, 55, 0.75); border-right: none; border-radius: 10px 0 0 10px; }
+        .acc-toggle-btn i { font-size: 1.45rem !important; color: #f8fafc; }
+        .acc-toggle-btn:hover { background: #0f172a; box-shadow: 3px 6px 16px rgba(212, 175, 55, 0.28); }
         .acc-toggle-btn:focus-visible,
         .acc-menu-trigger:focus-visible,
         .acc-header *:focus-visible,
@@ -340,25 +341,22 @@
         }
         body.a11y-highlight-headers h1, body.a11y-highlight-headers h2, body.a11y-highlight-headers h3, body.a11y-highlight-headers h4 { background-color: #000 !important; color: #fff !important; padding: 5px; border-radius: 4px; }
 
-        .global-ai-side-btn { position: fixed; top: calc(20% + 75px); left: 0; width: 80px; height: 70px; background: linear-gradient(90deg, #3b4cff 0%, #d927c8 100%); color: white; border: none; display: flex; align-items: center; padding: 0; box-shadow: 2px 4px 15px rgba(217, 39, 200, 0.4); cursor: pointer; z-index: 1049; transition: width 0.4s ease, box-shadow 0.3s; overflow: hidden; white-space: nowrap; border-radius: 0 8px 8px 0; }
-        html[dir="rtl"] .global-ai-side-btn { left: 0; right: auto; border-radius: 0 8px 8px 0; flex-direction: row-reverse; }
-        html[dir="ltr"] .global-ai-side-btn { right: 0; left: auto; border-radius: 8px 0 0 8px; flex-direction: row-reverse; }
-        .global-ai-side-btn:hover { width: 340px; box-shadow: 4px 6px 20px rgba(217, 39, 200, 0.6); }
-        .ai-side-icon { width: 80px; height: 70px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .ai-side-icon svg { fill: white; width: 34px; height: 34px; animation: pulse-fab 2s infinite; }
-        .ai-side-text { font-size: 1.25rem; font-weight: 700; opacity: 0; transition: opacity 0.3s ease 0.1s; padding: 0 15px 0 10px; }
-        .global-ai-side-btn:hover .ai-side-text { opacity: 1; }
+        .ai-hub-btn { position: fixed; bottom: 24px; left: 24px; right: auto; z-index: 1049; height: 46px; padding: 0 16px 0 14px; border-radius: 999px; background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); color: #f8fafc; border: 1.5px solid rgba(212, 175, 55, 0.75); display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.32); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+        html[dir="ltr"] .ai-hub-btn { left: auto; right: 24px; }
+        .ai-hub-btn:hover, .ai-hub-btn:focus-visible { transform: translateY(-2px); border-color: #f3d36b; box-shadow: 0 10px 26px rgba(212, 175, 55, 0.32); outline: none; }
+        .ai-hub-btn:focus-visible { outline: 3px solid #d4af37; outline-offset: 2px; }
+        .ai-hub-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; }
+        .ai-hub-icon svg { fill: #f3d36b; width: 20px; height: 20px; }
+        .ai-hub-label { font-size: 0.95rem; font-weight: 700; color: #f8fafc; white-space: nowrap; }
 
-        .qa-floating-pill { position: fixed; top: 55%; left: 30px; z-index: 1048; background: linear-gradient(145deg, #1e202c 0%, #2a2d3e 100%); border: 1px solid rgba(212, 175, 55, 0.5); border-radius: 50px; padding: 6px 6px 6px 22px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); cursor: grab; transition: transform 0.3s ease; text-decoration: none; touch-action: none; user-select: none; }
-        .qa-floating-pill:active { cursor: grabbing; transform: scale(1.05); }
-        .qa-pill-icon { background: #d4af37; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(212, 175, 55, 0.6); flex-shrink: 0; pointer-events: none; }
-        .qa-pill-icon i { font-size: 1.5rem; color: #1e202c; }
-        .qa-pill-text { display: flex; flex-direction: column; text-align: right; pointer-events: none; }
-        .qa-pill-title { color: #d4af37; font-size: 1.15rem; font-weight: 700; line-height: 1.2; margin-bottom: 2px; }
-        .qa-pill-subtitle { color: #a0aabf; font-size: 0.85rem; line-height: 1.2; }
+        .ai-hub-modal-content { border-radius: 16px; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.35); box-shadow: 0 25px 60px rgba(0,0,0,0.4); }
+        .ai-hub-tabs { background: rgba(255, 255, 255, 0.08); padding: 4px; border-radius: 12px; gap: 6px; }
+        .ai-hub-tabs .nav-link { color: #e2e8f0; font-weight: 600; font-size: 0.95rem; border-radius: 9px; padding: 8px 12px; transition: background-color 0.2s ease, color 0.2s ease; }
+        .ai-hub-tabs .nav-link:hover { color: #f3d36b; background: rgba(255, 255, 255, 0.08); }
+        .ai-hub-tabs .nav-link.active { background: #d4af37; color: #1e202c !important; font-weight: 700; }
 
-        .scroll-top-btn { position: fixed; bottom: 40px; left: 40px; right: auto; z-index: 1050; width: 50px; height: 50px; border-radius: 50%; background-color: #3f4050; color: #d4af37; border: 2px solid #d4af37; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(20px); transition: all 0.3s ease; }
-        html[dir="ltr"] .scroll-top-btn { left: auto; right: 40px; }
+        .scroll-top-btn { position: fixed; bottom: 82px; left: 24px; right: auto; z-index: 1050; width: 44px; height: 44px; border-radius: 50%; background-color: #1e293b; color: #f3d36b; border: 1.5px solid rgba(212, 175, 55, 0.75); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 4px 14px rgba(0,0,0,0.22); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(16px); transition: all 0.25s ease; }
+        html[dir="ltr"] .scroll-top-btn { left: auto; right: 24px; }
         .scroll-top-btn.show { opacity: 1; visibility: visible; transform: translateY(0); }
         .scroll-top-btn:hover { background-color: #d4af37; color: #3f4050; box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4); }
 
@@ -372,24 +370,16 @@
             .article-text { font-size: 1rem; }
             .container-main { padding-left: 10px !important; padding-right: 10px !important; }
             
-            .global-ai-side-btn { width: 44px !important; height: 44px !important; top: auto; bottom: 76px; left: 12px; right: auto; border-radius: 50% !important; opacity: 0.92; justify-content: center; }
-            html[dir="ltr"] .global-ai-side-btn { right: 12px; left: auto; }
-            .ai-side-icon { width: 44px !important; height: 44px !important; }
-            .ai-side-icon svg { width: 18px !important; height: 18px !important; }
-            .global-ai-side-btn:hover, .global-ai-side-btn:active, .global-ai-side-btn:focus { width: 44px !important; }
-            .ai-side-text { display: none !important; }
-            
-            .qa-floating-pill { left: 12px; right: auto; top: auto; bottom: 132px; padding: 4px; border-radius: 50%; width: 44px; height: 44px; justify-content: center; opacity: 0.94; }
-            html[dir="ltr"] .qa-floating-pill { right: 12px; left: auto; }
-            .qa-pill-text { display: none !important; }
-            .qa-pill-icon { width: 34px; height: 34px; margin: 0; box-shadow: none; }
-            .qa-pill-icon i { font-size: 1.2rem; }
-            
-            .acc-toggle-btn { width: 44px; height: 44px; top: 14%; opacity: 0.88; }
+            .ai-hub-btn { width: 44px; height: 44px; padding: 0; bottom: 20px; left: 12px; right: auto; border-radius: 50%; opacity: 0.94; }
+            html[dir="ltr"] .ai-hub-btn { right: 12px; left: auto; }
+            .ai-hub-label { display: none !important; }
+            .ai-hub-icon svg { width: 20px; height: 20px; }
+
+            .acc-toggle-btn { width: 44px; height: 44px; top: 14%; opacity: 0.92; }
             .acc-toggle-btn i { font-size: 1.35rem !important; }
             .acc-menu-container { width: 90%; max-width: 320px; }
-            
-            .scroll-top-btn { bottom: 20px; left: 12px; right: auto; width: 44px; height: 44px; font-size: 1.15rem; }
+
+            .scroll-top-btn { bottom: 74px; left: 12px; right: auto; width: 44px; height: 44px; font-size: 1.15rem; }
             html[dir="ltr"] .scroll-top-btn { right: 12px; left: auto; }
 
             .lux-acronym::after { max-width: min(260px, 82vw); white-space: normal; text-align: center; line-height: 1.4; }
@@ -404,7 +394,7 @@
             body { background-color: white !important; color: black !important; }
             .content-wrapper { box-shadow: none !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
             .card, .content-card-bg { border: none !important; box-shadow: none !important; padding: 0 !important; }
-            nav, .acc-toggle-btn, .acc-menu-container, .scroll-top-btn, .btn-print, .breadcrumb, form, .global-ai-side-btn, .qa-floating-pill, .site-footer, .dark-mode-toggle-btn { display: none !important; }
+            nav, .acc-toggle-btn, .acc-menu-container, .scroll-top-btn, .btn-print, .breadcrumb, form, .ai-hub-btn, .site-footer, .dark-mode-toggle-btn { display: none !important; }
             @page { margin: 2cm; }
         }
         

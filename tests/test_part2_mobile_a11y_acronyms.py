@@ -17,10 +17,11 @@ def test_base_html_mobile_floating_layout_and_acronym_touch_support():
     assert "body.dark-mode .lux-acronym {" in base_html
     assert "max-width: min(260px, 82vw);" in base_html
 
-    assert ".global-ai-side-btn { width: 44px !important; height: 44px !important; top: auto; bottom: 76px; left: 12px;" in base_html
-    assert ".qa-floating-pill { left: 12px; right: auto; top: auto; bottom: 132px; padding: 4px; border-radius: 50%; width: 44px; height: 44px;" in base_html
-    assert ".acc-toggle-btn { width: 44px; height: 44px; top: 14%; opacity: 0.88; }" in base_html
-    assert ".scroll-top-btn { bottom: 20px; left: 12px; right: auto; width: 44px; height: 44px;" in base_html
+    assert ".ai-hub-btn { width: 44px; height: 44px; padding: 0; bottom: 20px; left: 12px;" in base_html
+    assert ".acc-toggle-btn { width: 44px; height: 44px; top: 14%; opacity: 0.92; }" in base_html
+    assert ".scroll-top-btn { bottom: 74px; left: 12px; right: auto; width: 44px; height: 44px;" in base_html
+    assert ".global-ai-side-btn" not in base_html
+    assert ".qa-floating-pill" not in base_html
 
     m = re.search(r"\.lux-acronym\s*\{([^}]+)\}", base_html)
     assert m is not None
@@ -45,8 +46,8 @@ def test_ui_core_js_prevents_double_toggle_and_adds_qa_pill_keyboard_access():
     assert "console.log(" not in ui_js
     assert "if (toggle.tagName !== 'BUTTON')" in ui_js
     assert "if (el.tagName !== 'BUTTON')" in ui_js
-    assert "bootstrap.Modal.getOrCreateInstance(document.getElementById('aiQAModal'))" in ui_js
-    assert "dragEl.addEventListener('keydown'" in ui_js
+    assert "['aiAssistantModal', 'luxShareModal']" in ui_js
+    assert "draggableQaPill" not in ui_js
     assert "'nav_search': 'חיפוש תורני'" in ui_js
 
 
@@ -58,6 +59,6 @@ def test_rendered_home_page_serves_part2_mobile_and_acronym_styles():
     html = resp.content.decode("utf-8")
 
     assert ".lux-acronym.is-open::after" in html
-    assert "bottom: 132px;" in html
+    assert "bottom: 74px;" in html
     assert "articles/js/acronyms.js" in html
     assert "articles/js/ui-core.js" in html

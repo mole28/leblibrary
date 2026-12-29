@@ -313,8 +313,14 @@
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    document.getElementById('globalNavInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') sendGlobalNavMessage(); });
-    document.getElementById('globalQAInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') sendQAMessage(); });
+    const _globalNavInput = document.getElementById('globalNavInput');
+    if (_globalNavInput) {
+        _globalNavInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendGlobalNavMessage(); });
+    }
+    const _globalQAInput = document.getElementById('globalQAInput');
+    if (_globalQAInput) {
+        _globalQAInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendQAMessage(); });
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
         initAccessibilityKeyboardSupport();
@@ -330,66 +336,24 @@
         const observer = new IntersectionObserver((entries, observer) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }); }, observerOptions);
         document.querySelectorAll('.reveal-up').forEach((el) => { observer.observe(el); });
 
-        const dragEl = document.getElementById('draggableQaPill');
-        let isDragging = false, isClick = true;
-        let currentX, currentY, initialX, initialY, xOffset = 0, yOffset = 0;
-
-        function dragStart(e) {
-            if (e.type === "touchstart") { initialX = e.touches[0].clientX - xOffset; initialY = e.touches[0].clientY - yOffset; }
-            else { initialX = e.clientX - xOffset; initialY = e.clientY - yOffset; }
-            if (e.target === dragEl || dragEl.contains(e.target)) {
-                isDragging = true; isClick = true;
-            }
-        }
-
-        function dragEnd(e) {
-            initialX = currentX; initialY = currentY; isDragging = false;
-        }
-
-        function drag(e) {
-            if (isDragging) {
-                e.preventDefault(); isClick = false;
-                if (e.type === "touchmove") { currentX = e.touches[0].clientX - initialX; currentY = e.touches[0].clientY - initialY; }
-                else { currentX = e.clientX - initialX; currentY = e.clientY - initialY; }
-                xOffset = currentX; yOffset = currentY;
-                setTranslate(currentX, currentY, dragEl);
-            }
-        }
-
-        function setTranslate(xPos, yPos, el) { el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0)`; }
-
-        document.addEventListener("touchstart", dragStart, {passive: false});
-        document.addEventListener("touchend", dragEnd, {passive: false});
-        document.addEventListener("touchmove", drag, {passive: false});
-
-        document.addEventListener("mousedown", dragStart);
-        document.addEventListener("mouseup", dragEnd);
-        document.addEventListener("mousemove", drag);
-
-        if (dragEl) {
-            dragEl.addEventListener('click', function(e) {
-                if (isClick) {
-                    var aiModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('aiQAModal'));
-                    aiModal.show();
-                } else {
-                    e.preventDefault(); e.stopPropagation();
-                }
-            });
-
-            dragEl.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    var aiModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('aiQAModal'));
-                    aiModal.show();
-                }
-            });
-        }
-
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(function() {});
         }
 
-        ['aiQAModal', 'aiGlobalNavModal', 'luxShareModal'].forEach(function(modalId) {
+        const aiTabs = document.getElementById('aiHubTabs');
+        if (aiTabs) {
+            aiTabs.addEventListener('shown.bs.tab', function(e) {
+                const targetId = e.target && e.target.getAttribute('data-bs-target');
+                const inputToFocus = targetId === '#aiNavPane'
+                    ? document.getElementById('globalNavInput')
+                    : document.getElementById('globalQAInput');
+                if (inputToFocus) {
+                    inputToFocus.focus();
+                }
+            });
+        }
+
+        ['aiAssistantModal', 'luxShareModal'].forEach(function(modalId) {
             var mEl = document.getElementById(modalId);
             if (!mEl || mEl.__focusManagerBound) return;
             mEl.__focusManagerBound = true;
