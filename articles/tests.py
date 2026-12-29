@@ -19,10 +19,10 @@ class AboutPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode("utf-8")
         self.assertIn('dir="rtl"', html)
-        self.assertIn("text-align: justify", html)
+        self.assertIn("text-align: right", html)
         self.assertIn(".article-content p", html)
         self.assertIn("max-width: 100%", html)
-        self.assertIn("עשרות מאמרים תורניים ועיוניים", html)
+        self.assertIn("אודות ספריית לייבוביץ", html)
 
     def test_about_page_is_not_stuck_on_stale_cache(self):
         url = self._about_url()
@@ -30,7 +30,8 @@ class AboutPageTests(TestCase):
         r2 = self.client.get(url, HTTP_X_FORWARDED_PROTO="https", follow=True)
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(r2.status_code, 200)
-        self.assertIn("עשרות מאמרים תורניים ועיוניים", r2.content.decode("utf-8"))
+        self.assertIn("אודות ספריית לייבוביץ", r2.content.decode("utf-8"))
+        self.assertIn("התוכן התורני והשימוש בבינה מלאכותית", r2.content.decode("utf-8"))
 
 
 class SiteFixesRegressionTests(TestCase):
