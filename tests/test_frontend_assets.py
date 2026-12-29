@@ -49,12 +49,22 @@ def test_home_warning_button_and_modal_only_on_home():
     client = Client(HTTP_HOST="leblibrary.co.il")
     home_html = client.get("/", secure=True).content.decode("utf-8")
     assert 'id="homeWarningBtn"' in home_html
-    assert 'id="homeWarningModal"' in home_html
-    assert "מחאה על חילול שם שמים" in home_html
+    assert 'id="homeWarningModal"' not in home_html
+    assert "מחאה על חילול שם שמים" not in home_html
+    assert "התורה מצווה אותנו" not in home_html
+    assert 'data-notice-url="/api/home-protest-notice/"' in home_html
+
+    notice_resp = client.get("/api/home-protest-notice/", secure=True)
+    assert notice_resp.status_code == 200
+    robots_hdr = notice_resp.headers.get("X-Robots-Tag", "")
+    assert "noindex" in robots_hdr and "nofollow" in robots_hdr
+    notice_data = notice_resp.json()
+    assert "מחאה על חילול שם שמים" in notice_data["title"]
+    assert len(notice_data["paragraphs"]) == 5
+    assert len(notice_data["footnotes"]) == 5
 
     search_html = client.get("/", {"q": "שבת"}, secure=True).content.decode("utf-8")
     assert 'id="homeWarningBtn"' not in search_html
-    assert 'id="homeWarningModal"' not in search_html
 
     about_html = client.get("/about/", secure=True).content.decode("utf-8")
     assert 'id="homeWarningBtn"' not in about_html

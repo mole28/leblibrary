@@ -56,6 +56,7 @@ urlpatterns = [
 
     path('api/audio/article/<str:identifier>/', views.get_article_audio, name='get_article_audio'),
     path('api/audio/book/<int:book_id>/', views.get_book_audio, name='get_book_audio'),
+    path('api/home-protest-notice/', views.home_protest_notice, name='home_protest_notice'),
 
     path('cart/', views.cart_detail, name='cart_detail'),
     path('cart/add/<int:book_id>/', views.add_to_cart, name='add_to_cart'),
