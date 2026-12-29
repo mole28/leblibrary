@@ -13,10 +13,11 @@ def test_requirements_txt_is_clean_utf8_and_pinned_to_django_52():
     assert not raw.startswith(codecs.BOM_UTF8), "requirements.txt must not contain UTF-8 BOM"
 
     lines = [line.strip() for line in raw.decode("utf-8").splitlines() if line.strip() and not line.strip().startswith("#")]
+    assert all("==" in line for line in lines), f"All requirements must be strictly pinned with ==: {lines}"
     assert "Django==5.2.20" in lines
-    assert any(line.startswith("Pillow>=13.0.0") for line in lines)
-    assert not any(line.lower().startswith("sentence-transformers") for line in lines)
-    assert not any(line.lower().startswith("django-ratelimit") for line in lines)
+    assert "Pillow==13.0.0" in lines
+    for unused in ("openai", "sentence-transformers", "django-ratelimit"):
+        assert not any(line.lower().startswith(unused) for line in lines), f"Unused package still listed: {unused}"
 
 
 def test_ci_workflow_matches_django_52_lts():
@@ -76,3 +77,82 @@ def test_rendered_home_page_has_single_ai_hub_and_refined_floating_controls():
     assert 'id="acc-floating-toggle"' in html
     assert 'id="draggableQaPill"' not in html
     assert "global-ai-side-btn" not in html
+
+
+def test_split_safe_markdown_stream_reassembles_split_links_and_blocks_xss():
+    from articles.ai_engine import _sanitize_ai_chunk, _split_safe_markdown_stream
+
+    chunks = [
+        "בספריית לייבוביץ:\n- מידות אורך: [מחשבון ",
+        "מידות אורך]",
+        "(/calcu",
+        "lator/)\n- מידות נפח: [מחשבון מידות נפח](/volume-",
+        "calculator/)\n- מידות משקל: [",
+        "מחשבון מידות משקל](/weight-calculator/)\n",
+        "בדיקה [רע](java",
+        "script:alert(1)) וגם [חוץ](//evil.example/x)",
+    ]
+    pending = ""
+    out = []
+    for c in chunks:
+        pending += c
+        ready, pending = _split_safe_markdown_stream(pending)
+        if ready:
+            out.append(_sanitize_ai_chunk(ready, "#2575fc", "_self"))
+    if pending:
+        out.append(_sanitize_ai_chunk(pending, "#2575fc", "_self"))
+    rendered = "".join(out)
+
+    assert '<a href="/calculator/" target="_self"' in rendered
+    assert '<a href="/volume-calculator/" target="_self"' in rendered
+    assert '<a href="/weight-calculator/" target="_self"' in rendered
+    assert "](/calculator/)" not in rendered
+    assert "](/volume-calculator/)" not in rendered
+    assert "](/weight-calculator/)" not in rendered
+    assert "javascript:" not in rendered
+    assert "//evil.example" not in rendered
+
+
+@pytest.mark.django_db
+def test_ai_nav_stream_renders_split_calculator_markdown_links_as_clickable_anchors(monkeypatch):
+    import io
+    import json
+    from django.core.cache import cache
+    from articles import ai_engine
+
+    cache.clear()
+    monkeypatch.setenv("GEMINI_API_KEY", "test-dummy-key")
+
+    sse_parts = [
+        "בספריית לייבוביץ עומדים לרשותך מחשבונים:\n- מידות אורך: [מחשבון ",
+        "מידות אורך](/calculator/)\n- מידות נפח: [מחשבון מידות ",
+        "נפח](/volume-calculator/)\n- מידות משקל: [מחשבון מידות משקל](",
+        "/weight-calculator/)\nבחר במחשבון המתאים.",
+    ]
+    sse_payload = "".join(
+        "data: " + json.dumps({"candidates": [{"content": {"parts": [{"text": part}]}}]}, ensure_ascii=False) + "\n\n"
+        for part in sse_parts
+    ).encode("utf-8")
+
+    class _FakeSSEResponse(io.BytesIO):
+        def close(self):
+            super().close()
+
+    monkeypatch.setattr(ai_engine._IPV4_OPENER, "open", lambda req, timeout=25: _FakeSSEResponse(sse_payload))
+
+    client = Client(HTTP_HOST="leblibrary.co.il")
+    resp = client.post(
+        "/api/ai-chat/",
+        data=json.dumps({"question": "לחשב מידות", "mode": "nav"}),
+        content_type="application/json",
+        secure=True,
+    )
+    assert resp.status_code == 200
+    body = b"".join(resp.streaming_content).decode("utf-8")
+
+    assert '<a href="/calculator/" target="_self"' in body
+    assert '<a href="/volume-calculator/" target="_self"' in body
+    assert '<a href="/weight-calculator/" target="_self"' in body
+    assert "](/calculator/)" not in body
+    assert "](/volume-calculator/)" not in body
+    assert "](/weight-calculator/)" not in body

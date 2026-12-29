@@ -296,6 +296,24 @@ def _sanitize_ai_chunk(raw_chunk, link_color, target_attr):
     rendered = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', _replace_md_link, escaped)
     return rendered.replace('*', '')
 
+
+def _split_safe_markdown_stream(buf):
+    if not buf or '[' not in buf:
+        return buf, ""
+    idx = buf.rfind('[')
+    tail = buf[idx:]
+    if re.match(r'^\[[^\]]+\]\([^)]+\)', tail):
+        return buf, ""
+    if '\n' in tail or len(tail) > 400:
+        return buf, ""
+    close_br = tail.find(']')
+    if close_br == -1:
+        return buf[:idx], tail
+    after = tail[close_br + 1:]
+    if after == '' or (after.startswith('(') and ')' not in after):
+        return buf[:idx], tail
+    return buf, ""
+
 @csrf_exempt
 @ratelimit(rate=20, timeout=86400)
 def ai_chat_endpoint(request):
@@ -506,6 +524,9 @@ def ai_chat_endpoint(request):
 
             try:
                 full_generated_text = ""
+                pending_md_buf = ""
+                link_color = "#2575fc" if mode == 'nav' else "#d4af37"
+                target_attr = "_self" if mode == 'nav' else "_blank"
                 for line in response:
                     decoded_line = line.decode('utf-8').strip()
                     if decoded_line.startswith('data: '):
@@ -514,11 +535,15 @@ def ai_chat_endpoint(request):
                             text_chunk = json_data.get('candidates', [{}])[0].get('content', {}).get('parts', [{}])[0].get('text', '')
                             if text_chunk:
                                 full_generated_text += text_chunk
-                                link_color = "#2575fc" if mode == 'nav' else "#d4af37"
-                                target_attr = "_self" if mode == 'nav' else "_blank"
-                                yield _sanitize_ai_chunk(text_chunk, link_color, target_attr)
+                                pending_md_buf += text_chunk
+                                ready_chunk, pending_md_buf = _split_safe_markdown_stream(pending_md_buf)
+                                if ready_chunk:
+                                    yield _sanitize_ai_chunk(ready_chunk, link_color, target_attr)
                         except json.JSONDecodeError:
                             continue
+                if pending_md_buf:
+                    yield _sanitize_ai_chunk(pending_md_buf, link_color, target_attr)
+                    pending_md_buf = ""
 
                 if mode != 'nav' and unique_relevant_items and "לא מצאתי לכך התייחסות מפורשת" not in full_generated_text:
                     sources_list_html = ""
