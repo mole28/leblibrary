@@ -156,3 +156,59 @@ def test_ai_nav_stream_renders_split_calculator_markdown_links_as_clickable_anch
     assert "](/calculator/)" not in body
     assert "](/volume-calculator/)" not in body
     assert "](/weight-calculator/)" not in body
+
+
+@pytest.mark.django_db
+def test_article_seo_metadata_overrides_head_without_changing_visible_heading_or_content():
+    from articles.models import Article
+
+    art = Article.objects.create(
+        title='לקראת שנת מעשר שני - התשפ"ז',
+        slug='test-seo-maaser-5787',
+        content='<p>גוף המאמר המקורי ללא שינוי.</p>',
+        is_published=True,
+        seo_title='שנת מעשר תשפ״ז: מעשר שני או מעשר עני?',
+        seo_description='שנת התשפ״ז היא השנה החמישית לשמיטה ושנת מעשר שני. מה מפרישים בפועל, דיני הפדיון וההשלכות ההלכתיות — מאת הרב משה לייבוביץ.',
+    )
+
+    client = Client(HTTP_HOST="leblibrary.co.il")
+    resp = client.get(f"/article/{art.slug}/", secure=True)
+    assert resp.status_code == 200
+    html = resp.content.decode("utf-8")
+
+    assert '<title>שנת מעשר תשפ״ז: מעשר שני או מעשר עני? | ספריית לייבוביץ</title>' in html
+    assert 'content="שנת התשפ״ז היא השנה החמישית לשמיטה ושנת מעשר שני. מה מפרישים בפועל, דיני הפדיון וההשלכות ההלכתיות — מאת הרב משה לייבוביץ."' in html
+    assert 'גוף המאמר המקורי ללא שינוי.' in html
+    assert 'לקראת שנת מעשר שני - התשפ&quot;ז' in html or 'לקראת שנת מעשר שני - התשפ"ז' in html
+
+
+@pytest.mark.django_db
+def test_article_without_seo_overrides_keeps_default_title_and_description():
+    from articles.models import Article
+
+    art = Article.objects.create(
+        title='מאמר בדיקה רגיל',
+        slug='test-seo-default-article',
+        content='<p>תוכן לבדיקת ברירת מחדל של תיאור מטא.</p>',
+        is_published=True,
+    )
+
+    client = Client(HTTP_HOST="leblibrary.co.il")
+    resp = client.get(f"/article/{art.slug}/", secure=True)
+    assert resp.status_code == 200
+    html = resp.content.decode("utf-8")
+
+    assert '<title>מאמר בדיקה רגיל | ספריית לייבוביץ</title>' in html
+    assert 'מאת הרב משה לייבוביץ בספריית לייבוביץ.' in html
+
+
+@pytest.mark.django_db
+def test_aramaic_translator_has_optimized_search_title_and_keeps_meta_description():
+    client = Client(HTTP_HOST="leblibrary.co.il")
+    resp = client.get("/aramaic-translator/", secure=True)
+    assert resp.status_code == 200
+    html = resp.content.decode("utf-8")
+
+    assert '<title>תרגום ארמית לעברית — מילון לתלמוד ולזוהר | ספריית לייבוביץ</title>' in html
+    assert 'property="og:title" content="תרגום ארמית לעברית — מילון לתלמוד ולזוהר | ספריית לייבוביץ"' in html
+    assert 'מתרגם ומילון ארמי-עברי דו-כיווני לתלמוד הבבלי' in html

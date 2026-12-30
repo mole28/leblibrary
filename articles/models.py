@@ -730,6 +730,28 @@ class Article(models.Model):
         verbose_name="קישור לשיעור ביוטיוב",
         help_text="הדבק קישור מלא של סרטון יוטיוב (למשל https://youtu.be/... או https://www.youtube.com/watch?v=...)",
     )
+    seo_title = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        verbose_name="כותרת SEO לגוגל (אופציונלי)",
+        help_text="כותרת לתוצאות חיפוש בגוגל בלבד (ללא '| ספריית לייבוביץ'). השאר ריק לשימוש בכותרת המאמר.",
+    )
+    seo_description = models.CharField(
+        max_length=320,
+        blank=True,
+        default="",
+        verbose_name="תיאור מטא לגוגל (אופציונלי)",
+        help_text="תיאור קצר שיוצג בתוצאות חיפוש בגוגל בלבד (meta description). השאר ריק ליצירה אוטומטית מהמאמר.",
+    )
+
+    @property
+    def effective_seo_title(self):
+        return (self.seo_title or "").strip() or self.title
+
+    @property
+    def effective_seo_description(self):
+        return (self.seo_description or "").strip()
 
     _YOUTUBE_ID_RE = re.compile(
         r"^https?://(?:www\.|m\.)?"
