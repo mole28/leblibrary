@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont, features
 
 OG_WIDTH = 1200
 OG_HEIGHT = 630
-DESIGN_VERSION = "v2"
+DESIGN_VERSION = "v3"
 
 NAVY_LEFT = (11, 29, 54)
 NAVY_RIGHT = (19, 47, 85)
@@ -376,7 +376,7 @@ def _paste_circular_logo(canvas: Image.Image, center: Tuple[int, int], diameter:
 def render_article_og_image(
     title: str,
     parasha_field: str = "",
-    author_line: str = "מאת הרב משה לייבוביץ",
+    author_line: str = "מאת משה לייבוביץ",
 ) -> Image.Image:
     effective_title = clean_text(title) or "ספריית לייבוביץ"
     subtitle = build_subtitle(parasha_field)
