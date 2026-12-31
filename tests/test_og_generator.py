@@ -8,13 +8,16 @@ from articles.og_generator import (
     compute_og_hash,
     ensure_article_og_image,
     expected_og_filename,
+    font_supports_hebrew_and_latin,
 )
 
 
-def test_bundled_hebrew_font_and_ofl_license_exist():
+def test_bundled_hebrew_font_has_full_hebrew_latin_cmap_and_ofl_license():
     fonts_dir = Path("articles/static/fonts")
     ttf_files = [p for p in fonts_dir.glob("*.ttf") if p.stat().st_size > 15_000]
     assert ttf_files, "Expected bundled Hebrew .ttf font in articles/static/fonts/"
+    for ttf in ttf_files:
+        assert font_supports_hebrew_and_latin(ttf), f"Font {ttf.name} is missing Hebrew or Latin glyphs!"
     ofl = fonts_dir / "OFL_FrankRuhlLibre.txt"
     assert ofl.exists() and "OFL" in ofl.read_text(encoding="utf-8").upper()
 
@@ -23,9 +26,9 @@ def test_og_generator_handles_edge_cases_and_exact_dimensions(tmp_path):
     cases = [
         (48, 'לקראת שנת מעשר שני - התשפ"ז', ",ראה,"),
         (58, 'הקשר בין א"י לעמ"י הוא כקשר נישואין', ",general,"),
-        (53, "ברכת חכם הרזים — על ראיית 600,000 מישראל", ""),
+        (53, "ברכת חכם הרזים \u2014 על ראיית 600,000 מישראל", ""),
         (901, "", ""),
-        (902, 'כותרת ארוכה במיוחד עם גרשיים התשפ"ז, מקף — ומספר 2026 וגם SEO באנגלית ' * 2, ",בראשית,"),
+        (902, 'כותרת ארוכה במיוחד עם גרשיים התשפ"ז, מקף \u2014 ומספר 2026 וגם SEO באנגלית ' * 2, ",בראשית,"),
         (903, "א" * 60, ""),
     ]
     for aid, title, parasha in cases:
@@ -62,9 +65,9 @@ def test_og_generator_unpublished_draft_never_generates_and_cleans_up(tmp_path):
 
 
 def test_og_hash_is_deterministic_and_sensitive_to_subtitle():
-    h1 = compute_og_hash("ברכת חכם הרזים", "ספריית לייבוביץ • מאמר תורני")
-    h2 = compute_og_hash("ברכת חכם הרזים", "ספריית לייבוביץ • מאמר תורני")
-    h3 = compute_og_hash("ברכת חכם הרזים", "ספריית לייבוביץ • פרשת ראה")
+    h1 = compute_og_hash("ברכת חכם הרזים", "ספריית לייבוביץ \u2022 מאמר תורני")
+    h2 = compute_og_hash("ברכת חכם הרזים", "ספריית לייבוביץ \u2022 מאמר תורני")
+    h3 = compute_og_hash("ברכת חכם הרזים", "ספריית לייבוביץ \u2022 פרשת ראה")
     assert len(h1) == 8
     assert h1 == h2
     assert h1 != h3
