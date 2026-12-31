@@ -2,6 +2,9 @@
 """
 Static Open Graph (1200x630) card generator for leblibrary.co.il articles.
 
+- Centered 630x630 safe-zone inside 1200x630 canvas so cards stay crisp both in
+  wide previews (mobile WhatsApp, X/Twitter, Telegram) and square center crops
+  (WhatsApp Desktop, Windows Share sheet).
 - Pre-generated static PNGs under MEDIA_ROOT/og/ (zero Pillow load per HTTP request).
 - Versioned filenames: article_<id>_<hash8>.png for automatic social-cache invalidation.
 - Atomic writes (tmp + os.replace) and automatic cleanup of stale/unpublished files.
@@ -24,16 +27,18 @@ logger = logging.getLogger(__name__)
 
 OG_WIDTH = 1200
 OG_HEIGHT = 630
-DESIGN_VERSION = "v3"
+SAFE_SIZE = 630
+SAFE_X0 = (OG_WIDTH - SAFE_SIZE) // 2  # 285
+SAFE_X1 = SAFE_X0 + SAFE_SIZE          # 915
+DESIGN_VERSION = "v4"
 
-NAVY_LEFT = (11, 29, 54)
-NAVY_RIGHT = (19, 47, 85)
+NAVY_EDGE = (10, 25, 48)
+NAVY_CENTER = (20, 49, 88)
 GOLD = (212, 175, 55)
-GOLD_LIGHT = (234, 212, 146)
+GOLD_LIGHT = (238, 217, 152)
 GOLD_DIM = (152, 128, 56)
-WHITE = (248, 250, 252)
-SLATE_LIGHT = (198, 210, 226)
-PILL_BG = (24, 55, 96)
+WHITE = (252, 253, 255)
+SLATE_LIGHT = (202, 214, 230)
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 _FONTS_DIR = _STATIC_DIR / "fonts"
@@ -44,10 +49,20 @@ _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
 
 _PARASHA_EXCLUDE = {"", "general", "כללי", "ללא", "none"}
+_DASH_TOKENS = {"-", "\u2013", "\u2014"}
 
 
 def has_raqm() -> bool:
     return bool(features.check("raqm"))
+
+
+def _can_use_raqm(font: Any) -> bool:
+    if not has_raqm():
+        return False
+    layout_enum = getattr(ImageFont, "Layout", None)
+    if layout_enum is not None:
+        return getattr(font, "layout_engine", None) == layout_enum.RAQM
+    return isinstance(font, ImageFont.FreeTypeFont)
 
 
 def get_ttf_codepoints(ttf_path: Path) -> Set[int]:
@@ -170,7 +185,7 @@ def load_font(size: int, bold: bool = True) -> Any:
         try:
             font.set_variation_by_axes([700 if bold else 500])
         except Exception as exc:
-            logger.debug('Variation axis not supported on %s: %s', font_path.name, exc)
+            logger.debug("Variation axis not supported on %s: %s", font_path.name, exc)
     return font
 
 
@@ -179,7 +194,7 @@ def _visual_fallback_rtl(text: str) -> str:
         from bidi.algorithm import get_display  # type: ignore
         return get_display(text)
     except ImportError:
-        logger.debug('python-bidi unavailable; using built-in RTL fallback')
+        logger.debug("python-bidi unavailable; using built-in RTL fallback")
     mirror = str.maketrans("()[]{}<>", ")(][}{><")
     rev = text.translate(mirror)[::-1]
     return _LTR_RUN_RE.sub(lambda m: m.group(0)[::-1], rev)
@@ -189,7 +204,7 @@ def _measure_text(draw: ImageDraw.ImageDraw, text: str, font: Any, rtl: bool = T
     if not text:
         return 0, 0
     if rtl:
-        if has_raqm():
+        if _can_use_raqm(font):
             bbox = draw.textbbox((0, 0), text, font=font, direction="rtl")
         else:
             bbox = draw.textbbox((0, 0), _visual_fallback_rtl(text), font=font)
@@ -204,13 +219,13 @@ def _draw_text(
     text: str,
     font: Any,
     fill: Tuple[int, int, int],
-    anchor: str = "rt",
+    anchor: str = "mm",
     rtl: bool = True,
 ) -> None:
     if not text:
         return
     if rtl:
-        if has_raqm():
+        if _can_use_raqm(font):
             draw.text(xy, text, font=font, fill=fill, anchor=anchor, direction="rtl")
         else:
             draw.text(xy, _visual_fallback_rtl(text), font=font, fill=fill, anchor=anchor)
@@ -219,16 +234,22 @@ def _draw_text(
 
 
 def _wrap_rtl_lines(draw: ImageDraw.ImageDraw, text: str, font: Any, max_width: int) -> List[str]:
-    words = text.split()
-    if not words:
+    raw_words = text.split()
+    if not raw_words:
         return []
+
+    words: List[str] = []
+    for tok in raw_words:
+        if tok in _DASH_TOKENS and words:
+            words[-1] = f"{words[-1]} {tok}"
+        else:
+            words.append(tok)
 
     lines: List[str] = []
     current = words[0]
     for word in words[1:]:
         candidate = f"{current} {word}"
-        w, _ = _measure_text(draw, candidate, font, rtl=True)
-        if w <= max_width:
+        if _measure_text(draw, candidate, font, rtl=True)[0] <= max_width:
             current = candidate
         else:
             lines.append(current)
@@ -239,11 +260,13 @@ def _wrap_rtl_lines(draw: ImageDraw.ImageDraw, text: str, font: Any, max_width: 
         last_words = lines[-1].split()
         prev_words = lines[-2].split()
         if len(last_words) == 1 and len(prev_words) >= 3:
-            new_prev = " ".join(prev_words[:-1])
-            new_last = f"{prev_words[-1]} {lines[-1]}"
-            if _measure_text(draw, new_last, font, rtl=True)[0] <= max_width:
-                lines[-2] = new_prev
-                lines[-1] = new_last
+            take = 2 if (prev_words[-1] in _DASH_TOKENS and len(prev_words) >= 4) else 1
+            if prev_words[-take] not in _DASH_TOKENS:
+                new_prev = " ".join(prev_words[:-take])
+                new_last = " ".join(prev_words[-take:] + last_words)
+                if _measure_text(draw, new_last, font, rtl=True)[0] <= max_width:
+                    lines[-2] = new_prev
+                    lines[-1] = new_last
 
     return lines
 
@@ -251,27 +274,27 @@ def _wrap_rtl_lines(draw: ImageDraw.ImageDraw, text: str, font: Any, max_width: 
 def _fit_title(
     draw: ImageDraw.ImageDraw,
     title: str,
-    max_width: int,
-    max_height: int,
+    max_width: int = 550,
+    max_height: int = 216,
     max_lines: int = 3,
-    start_size: int = 64,
-    min_size: int = 38,
+    start_size: int = 68,
+    min_size: int = 44,
 ) -> Tuple[Any, List[str], int]:
     strip_chars = " .,:-/\u2013\u2014"
     ellipsis = "\u2026"
     for size in range(start_size, min_size - 1, -2):
         font = load_font(size, bold=True)
         lines = _wrap_rtl_lines(draw, title, font, max_width)
-        line_step = int(size * 1.28)
+        line_step = int(size * 1.22)
         total_h = len(lines) * line_step
         widest = max((_measure_text(draw, ln, font, rtl=True)[0] for ln in lines), default=0)
         if len(lines) <= max_lines and total_h <= max_height and widest <= max_width:
             return font, lines, line_step
 
     font = load_font(min_size, bold=True)
-    line_step = int(min_size * 1.26)
+    line_step = int(min_size * 1.22)
     lines = _wrap_rtl_lines(draw, title, font, max_width)
-    allowed_lines = max(1, min(4, max_height // line_step))
+    allowed_lines = max(1, min(max_lines, max_height // line_step))
     if len(lines) > allowed_lines:
         kept = lines[:allowed_lines]
         last = kept[-1].rstrip(strip_chars)
@@ -296,19 +319,24 @@ def _fit_title(
     return font, safe_lines, line_step
 
 
-def _create_navy_gradient(w: int, h: int) -> Image.Image:
-    strip = Image.new("RGB", (w, 1))
-    px = strip.load()
-    for x in range(w):
-        t = x / max(1, w - 1)
-        r = int(NAVY_LEFT[0] + (NAVY_RIGHT[0] - NAVY_LEFT[0]) * t)
-        g = int(NAVY_LEFT[1] + (NAVY_RIGHT[1] - NAVY_LEFT[1]) * t)
-        b = int(NAVY_LEFT[2] + (NAVY_RIGHT[2] - NAVY_LEFT[2]) * t)
-        px[x, 0] = (r, g, b)
-    return strip.resize((w, h), Image.Resampling.BILINEAR)
+def _create_navy_radial_bg(w: int, h: int) -> Image.Image:
+    sw, sh = 240, 126
+    small = Image.new("RGB", (sw, sh))
+    px = small.load()
+    cx, cy = sw / 2.0, sh / 2.0
+    max_d = math.hypot(cx, cy)
+    for y in range(sh):
+        for x in range(sw):
+            d = math.hypot((x - cx) * 0.85, (y - cy) * 1.15) / max_d
+            t = min(1.0, d ** 1.25)
+            r = int(NAVY_CENTER[0] + (NAVY_EDGE[0] - NAVY_CENTER[0]) * t)
+            g = int(NAVY_CENTER[1] + (NAVY_EDGE[1] - NAVY_CENTER[1]) * t)
+            b = int(NAVY_CENTER[2] + (NAVY_EDGE[2] - NAVY_CENTER[2]) * t)
+            px[x, y] = (r, g, b)
+    return small.resize((w, h), Image.Resampling.BICUBIC)
 
 
-def _paste_circular_logo(canvas: Image.Image, center: Tuple[int, int], diameter: int = 224) -> None:
+def _paste_circular_logo(canvas: Image.Image, center: Tuple[int, int], diameter: int = 168) -> None:
     logo_path = None
     for name in ("icon-512x512.png", "icon-512.png", "icon-192x192.png"):
         cand = _IMAGES_DIR / name
@@ -319,8 +347,8 @@ def _paste_circular_logo(canvas: Image.Image, center: Tuple[int, int], diameter:
     cx, cy = center
     r = diameter // 2
     draw = ImageDraw.Draw(canvas)
-    draw.ellipse([cx - r - 12, cy - r - 12, cx + r + 12, cy + r + 12], outline=GOLD_DIM, width=2)
-    draw.ellipse([cx - r - 5, cy - r - 5, cx + r + 5, cy + r + 5], outline=GOLD, width=4)
+    draw.ellipse([cx - r - 10, cy - r - 10, cx + r + 10, cy + r + 10], outline=GOLD_DIM, width=2)
+    draw.ellipse([cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4], outline=GOLD, width=4)
     draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 255, 255))
 
     if logo_path is None:
@@ -359,7 +387,7 @@ def _paste_circular_logo(canvas: Image.Image, center: Tuple[int, int], diameter:
                     d = math.hypot(x - ccx, y - ccy)
                     if d > max_dist:
                         max_dist = d
-        target_r = r - 12
+        target_r = r - 10
         scale = target_r / max_dist
         nw = max(1, int(round(cw * scale)))
         nh = max(1, int(round(ch * scale)))
@@ -382,62 +410,47 @@ def render_article_og_image(
     author_line: str = "מאת משה לייבוביץ",
 ) -> Image.Image:
     effective_title = clean_text(title) or "ספריית לייבוביץ"
-    subtitle = build_subtitle(parasha_field)
 
-    img = _create_navy_gradient(OG_WIDTH, OG_HEIGHT)
+    img = _create_navy_radial_bg(OG_WIDTH, OG_HEIGHT)
     draw = ImageDraw.Draw(img)
 
-    draw.rectangle([24, 24, OG_WIDTH - 25, OG_HEIGHT - 25], outline=GOLD_DIM, width=2)
-    draw.rectangle([34, 34, OG_WIDTH - 35, OG_HEIGHT - 35], outline=GOLD, width=1)
+    draw.rectangle([22, 22, OG_WIDTH - 23, OG_HEIGHT - 23], outline=GOLD_DIM, width=2)
+    draw.rectangle([32, 32, OG_WIDTH - 33, OG_HEIGHT - 33], outline=GOLD, width=1)
 
-    divider_x = 355
-    draw.line([(divider_x, 82), (divider_x, OG_HEIGHT - 82)], fill=GOLD, width=2)
+    for x_line in (SAFE_X0 - 34, SAFE_X1 + 34):
+        draw.line([(x_line, 92), (x_line, OG_HEIGHT - 92)], fill=GOLD_DIM, width=1)
+    for dx in (142, OG_WIDTH - 142):
+        cy = OG_HEIGHT // 2
+        draw.polygon([(dx, cy - 16), (dx + 12, cy), (dx, cy + 16), (dx - 12, cy)], outline=GOLD_DIM)
+        draw.polygon([(dx, cy - 8), (dx + 6, cy), (dx, cy + 8), (dx - 6, cy)], fill=GOLD_DIM)
 
-    left_cx = 195
-    _paste_circular_logo(img, center=(left_cx, 276), diameter=224)
+    cx = OG_WIDTH // 2  # 600
 
-    domain_font = load_font(26, bold=True)
-    _draw_text(draw, (left_cx, 436), "leblibrary.co.il", domain_font, GOLD_LIGHT, anchor="mm", rtl=False)
+    _paste_circular_logo(img, center=(cx, 138), diameter=168)
 
-    sub_en_font = load_font(19, bold=False)
-    _draw_text(draw, (left_cx, 472), "LEB LIBRARY", sub_en_font, SLATE_LIGHT, anchor="mm", rtl=False)
-
-    right_x = 1126
-    max_text_w = right_x - (divider_x + 42)
-
-    pill_font = load_font(25, bold=False)
-    pill_tw, pill_th = _measure_text(draw, subtitle, pill_font, rtl=True)
-    pill_pad_x, pill_pad_y = 22, 11
-    pill_box = [
-        max(divider_x + 40, right_x - pill_tw - pill_pad_x * 2),
-        84,
-        right_x,
-        84 + pill_th + pill_pad_y * 2,
-    ]
-    draw.rounded_rectangle(pill_box, radius=24, fill=PILL_BG, outline=GOLD_DIM, width=2)
-    pill_cy = (pill_box[1] + pill_box[3]) // 2
-    _draw_text(draw, (right_x - pill_pad_x, pill_cy), subtitle, pill_font, GOLD_LIGHT, anchor="rm", rtl=True)
-
-    title_top, title_bottom = 172, 460
+    title_top, title_bottom = 244, 458
     title_font, lines, line_step = _fit_title(
         draw,
         effective_title,
-        max_width=max_text_w,
+        max_width=550,
         max_height=title_bottom - title_top,
         max_lines=3,
-        start_size=64,
-        min_size=38,
+        start_size=68,
+        min_size=44,
     )
     block_h = len(lines) * line_step
-    cur_y = title_top + max(0, (title_bottom - title_top - block_h) // 2)
+    cur_y = title_top + (title_bottom - title_top - block_h) // 2 + line_step // 2
     for line in lines:
-        _draw_text(draw, (right_x, cur_y), line, title_font, WHITE, anchor="rt", rtl=True)
+        _draw_text(draw, (cx, cur_y), line, title_font, WHITE, anchor="mm", rtl=True)
         cur_y += line_step
 
-    draw.rounded_rectangle([right_x - 135, 486, right_x, 491], radius=3, fill=GOLD)
+    draw.rounded_rectangle([cx - 72, 474, cx + 72, 478], radius=2, fill=GOLD)
 
-    author_font = load_font(29, bold=False)
-    _draw_text(draw, (right_x, 514), author_line, author_font, GOLD_LIGHT, anchor="rt", rtl=True)
+    author_font = load_font(31, bold=False)
+    _draw_text(draw, (cx, 509), author_line, author_font, GOLD_LIGHT, anchor="mm", rtl=True)
+
+    domain_font = load_font(26, bold=True)
+    _draw_text(draw, (cx, 555), "leblibrary.co.il", domain_font, SLATE_LIGHT, anchor="mm", rtl=False)
 
     return img
 
