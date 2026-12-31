@@ -9,6 +9,7 @@ Static Open Graph (1200x630) card generator for leblibrary.co.il articles.
 """
 
 import hashlib
+import logging
 import math
 import os
 import re
@@ -18,6 +19,8 @@ from pathlib import Path
 from typing import Any, List, Optional, Set, Tuple
 
 from PIL import Image, ImageDraw, ImageFont, features
+
+logger = logging.getLogger(__name__)
 
 OG_WIDTH = 1200
 OG_HEIGHT = 630
@@ -166,8 +169,8 @@ def load_font(size: int, bold: bool = True) -> Any:
     if "Variable" in font_path.name or "[wght]" in font_path.name:
         try:
             font.set_variation_by_axes([700 if bold else 500])
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug('Variation axis not supported on %s: %s', font_path.name, exc)
     return font
 
 
@@ -175,8 +178,8 @@ def _visual_fallback_rtl(text: str) -> str:
     try:
         from bidi.algorithm import get_display  # type: ignore
         return get_display(text)
-    except Exception:
-        pass
+    except ImportError:
+        logger.debug('python-bidi unavailable; using built-in RTL fallback')
     mirror = str.maketrans("()[]{}<>", ")(][}{><")
     rev = text.translate(mirror)[::-1]
     return _LTR_RUN_RE.sub(lambda m: m.group(0)[::-1], rev)

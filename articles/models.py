@@ -4,7 +4,9 @@ from datetime import timedelta
 from html import unescape
 from bs4 import BeautifulSoup
 from django.contrib.auth.models import User
+import os
 from django.db import models
+from django.conf import settings
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.urls import reverse
@@ -752,6 +754,30 @@ class Article(models.Model):
     @property
     def effective_seo_description(self):
         return (self.seo_description or "").strip()
+
+    @property
+    def og_image_filename(self):
+        if not self.pk or not self.is_published:
+            return ""
+        from articles.og_generator import expected_og_filename
+        return expected_og_filename(self.pk, self.title, self.parasha)
+
+    @property
+    def has_generated_og_image(self):
+        fname = self.og_image_filename
+        if not fname:
+            return False
+        media_root = getattr(settings, "MEDIA_ROOT", "")
+        if not media_root:
+            return False
+        path = os.path.join(str(media_root), "og", fname)
+        return os.path.isfile(path) and os.path.getsize(path) > 0
+
+    @property
+    def og_image_absolute_url(self):
+        if self.has_generated_og_image:
+            return f"https://leblibrary.co.il/media/og/{self.og_image_filename}"
+        return "https://leblibrary.co.il/static/images/icon-512x512.png"
 
     _YOUTUBE_ID_RE = re.compile(
         r"^https?://(?:www\.|m\.)?"

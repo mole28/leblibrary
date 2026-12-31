@@ -71,3 +71,98 @@ def test_og_hash_is_deterministic_and_sensitive_to_subtitle():
     assert len(h1) == 8
     assert h1 == h2
     assert h1 != h3
+
+
+import json
+import re
+import pytest
+from django.test import Client, override_settings
+
+
+@pytest.mark.django_db
+def test_article_detail_renders_static_og_twitter_and_valid_json_ld(tmp_path):
+    from articles.apps import _sync_article_og_on_disk
+    from articles.models import Article
+
+    with override_settings(MEDIA_ROOT=str(tmp_path)):
+        art = Article.objects.create(
+            title='לקראת שנת מעשר שני - התשפ"ז',
+            slug='test-og-phase-b-published',
+            parasha=',ראה,',
+            content='<p>תוכן המאמר ללא שינוי.</p>',
+            is_published=True,
+            seo_description='תיאור SEO מסונכרן ל-Schema.',
+        )
+        _sync_article_og_on_disk(art.pk, art.title, art.parasha, art.is_published)
+        assert art.has_generated_og_image is True
+        expected_url = art.og_image_absolute_url
+        assert f"/media/og/article_{art.pk}_" in expected_url
+
+        client = Client(HTTP_HOST="leblibrary.co.il")
+        resp = client.get(f"/article/{art.slug}/", secure=True)
+        assert resp.status_code == 200
+        html = resp.content.decode("utf-8")
+
+        assert f'property="og:image" content="{expected_url}"' in html
+        assert 'property="og:image:width" content="1200"' in html
+        assert 'property="og:image:height" content="630"' in html
+        assert 'property="og:site_name" content="ספריית לייבוביץ"' in html
+        assert 'property="og:locale" content="he_IL"' in html
+        assert 'name="twitter:card" content="summary_large_image"' in html
+        assert f'name="twitter:image" content="{expected_url}"' in html
+
+        ld_blocks = re.findall(
+            r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
+            html,
+            flags=re.DOTALL | re.IGNORECASE,
+        )
+        assert len(ld_blocks) >= 2
+        graphs = []
+        for raw_ld in ld_blocks:
+            parsed = json.loads(raw_ld)
+            graphs.extend(parsed.get("@graph", [parsed]))
+
+        org = next(n for n in graphs if n.get("@id") == "https://leblibrary.co.il/#organization")
+        assert org["logo"]["@type"] == "ImageObject"
+        assert org["logo"]["url"].endswith("/static/images/icon-512x512.png")
+
+        scholar = next(n for n in graphs if n.get("@type") == "ScholarlyArticle")
+        assert scholar["description"] == "תיאור SEO מסונכרן ל-Schema."
+        assert scholar["image"]["@type"] == "ImageObject"
+        assert scholar["image"]["url"] == expected_url
+        assert scholar["image"]["width"] == 1200
+        assert scholar["image"]["height"] == 630
+
+
+@pytest.mark.django_db
+def test_article_without_generated_og_or_draft_falls_back_cleanly(tmp_path):
+    from articles.apps import _sync_article_og_on_disk
+    from articles.models import Article
+
+    with override_settings(MEDIA_ROOT=str(tmp_path)):
+        art = Article.objects.create(
+            title='מאמר לפני ייצור תמונה',
+            slug='test-og-fallback-article',
+            content='<p>בדיקת fallback.</p>',
+            is_published=True,
+        )
+        assert art.has_generated_og_image is False
+        assert art.og_image_absolute_url == "https://leblibrary.co.il/static/images/icon-512x512.png"
+
+        client = Client(HTTP_HOST="leblibrary.co.il")
+        resp = client.get(f"/article/{art.slug}/", secure=True)
+        assert resp.status_code == 200
+        html = resp.content.decode("utf-8")
+        assert 'name="twitter:card" content="summary"' in html
+        assert 'property="og:image:width" content="512"' in html
+
+        draft = Article.objects.create(
+            title='טיוטה פנימית חסויה',
+            slug='test-og-secret-draft',
+            content='<p>טיוטה.</p>',
+            is_published=False,
+        )
+        _sync_article_og_on_disk(draft.pk, draft.title, draft.parasha, draft.is_published)
+        assert draft.has_generated_og_image is False
+        assert draft.og_image_filename == ""
+        assert list((tmp_path / "og").glob(f"article_{draft.pk}_*.png")) == []

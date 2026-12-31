@@ -31,6 +31,15 @@
     <meta property="og:url" content="{% block og_url %}https://leblibrary.co.il{{ request.path }}{% endblock %}">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:image" content="{% block og_image %}https://leblibrary.co.il/static/images/icon-512x512.png{% endblock %}">
+    {% block og_image_meta %}<meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="ספריית לייבוביץ">{% endblock %}
+    <meta property="og:site_name" content="ספריית לייבוביץ">
+    <meta property="og:locale" content="he_IL">
+    <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}ספריית לייבוביץ | משה לייבוביץ{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}ספרייה תורנית, ספרי הלכה, מאמרים, שו״ת ומנוע חיפוש תורני מתקדם בתנ״ך, במשנה, בתלמודים ובפוסקים.{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}https://leblibrary.co.il/static/images/icon-512x512.png{% endblock %}">
     <meta name="msvalidate.01" content="4F414ADD88881F3E5922BC3D6B34104C" />
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SNRBLJZYFT"></script>
@@ -92,6 +101,12 @@
           "name": "ספריית משה לייבוביץ",
           "alternateName": ["LebLibrary", "ספריית לייבוביץ"],
           "url": "https://leblibrary.co.il/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://leblibrary.co.il/static/images/icon-512x512.png",
+            "width": 512,
+            "height": 512
+          },
           "description": "ספרייה תורנית והלכתית פתוחה ללימוד ועיון בספרים, מאמרים, שו\"ת ומנוע חיפוש תורני.",
           "inLanguage": "he-IL",
           "isAccessibleForFree": true,
